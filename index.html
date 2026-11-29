@@ -834,7 +834,7 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
   <span class="pill-go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
 </button>
 
-<a class="msg-fab is-peek" id="msg-fab" href="#" target="_blank" rel="noopener" aria-label="Send us a message on Facebook" data-cursor="link">
+<a class="msg-fab is-peek" id="msg-fab" href="#" target="_blank" rel="noopener" aria-label="Send us a message on Messenger" data-cursor="link">
   <svg aria-hidden="true"><use href="#i-chat"/></svg><span class="msg-label">Send us a message</span>
 </a>
 
@@ -1121,7 +1121,7 @@ const SAMPLE_PRODUCTS = [
 
   // footer + links
   $('#fb-link').href = CONFIG.facebook;
-  $('#msg-fab').href = CONFIG.facebook;
+  $('#msg-fab').href = CONFIG.messenger || CONFIG.facebook;   // m.me → Messenger app/web, straight into the chat
   setTimeout(() => $('#msg-fab').classList.remove('is-peek'), 6000);
   $('#dm-link').href = CONFIG.messenger || CONFIG.facebook;
   if (CONFIG.instagram) $('#ig-link').href = CONFIG.instagram; else $('#ig-item').remove();
