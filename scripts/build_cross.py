@@ -29,6 +29,7 @@ DATA = ROOT / "data" / "cross.json"
 EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 WORK = 640          # trace at this size (px, longest side)
 MAX_POINTS = 360
+POSTER_V = 2        # bump when poster settings change → poster is rebuilt (cheap, no scipy)
 
 
 def border_color(a):
@@ -46,6 +47,12 @@ def find_mask(im: Image.Image):
     rgb = np.asarray(im.convert("RGB")).astype(np.int16)
     diff = np.abs(rgb - border_color(rgb)).max(axis=2)
     return diff > 40
+
+
+def save_poster(poster: Image.Image, path: Path) -> None:
+    poster = poster.copy()
+    poster.thumbnail((900, 900), Image.LANCZOS)
+    poster.save(path, "WEBP", quality=75, alpha_quality=80, method=6)
 
 
 def main() -> int:
@@ -72,8 +79,17 @@ def main() -> int:
         prev = json.loads(DATA.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         prev = {}
-    if prev.get("hash") == digest and prev.get("detail") and (ROOT / prev["detail"]).exists() and poster_path.exists():
-        print(f"Cross: {src.name} unchanged")
+    if prev.get("hash") == digest and prev.get("detail") and (ROOT / prev["detail"]).exists():
+        if poster_path.exists() and prev.get("pv") == POSTER_V:
+            print(f"Cross: {src.name} unchanged")
+            return 0
+        # only the poster needs redoing: crop to the cross using the alpha channel (or keep the whole image)
+        im = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGBA")
+        box = im.getchannel("A").getbbox() or (0, 0, im.width, im.height)
+        save_poster(im.crop(box), poster_path)
+        prev["pv"] = POSTER_V
+        DATA.write_text(json.dumps(prev, separators=(",", ":")), encoding="utf-8")
+        print(f"Cross: {src.name} unchanged, poster refreshed")
         return 0
 
     import numpy as np
@@ -127,12 +143,12 @@ def main() -> int:
     has_alpha = np.asarray(im.convert("RGBA"))[..., 3].min() < 250
     if not has_alpha:
         poster.putalpha(m)
-    poster.thumbnail((1000, 1000), Image.LANCZOS)
-    poster.save(poster_path, "WEBP", quality=82, method=5)
+    save_poster(poster, poster_path)
 
     DATA.write_text(json.dumps({
         "source": src.name,
         "hash": digest,
+        "pv": POSTER_V,
         "aspect": round((x1 - x0) / h, 4),
         "shape": pts,
         "detail": tex.relative_to(ROOT).as_posix(),
