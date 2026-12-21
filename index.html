@@ -255,13 +255,14 @@ section{position:relative}
    ARCHIVE (sold)
    ============================================================ */
 .archive{padding:clamp(60px,9vw,130px) 0;border-top:1px solid var(--line);overflow:hidden}
-.arc-viewport{overflow:hidden}
+/* a real scroller: swipe on phones, drag with a mouse; drifts by itself when idle */
+.arc-viewport{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab}
+.arc-viewport::-webkit-scrollbar{display:none}
+.arc-viewport.is-dragging{cursor:grabbing;user-select:none}
+.arc-viewport.is-dragging .arc-card{pointer-events:none}
 .arc-track{display:flex;width:max-content}
-.arc-track:not(.is-loop){width:auto;flex-wrap:wrap;gap:clamp(14px,2vw,24px);padding:0 var(--gutter)}
-.arc-track.is-loop{animation:arcLoop var(--arc-dur,30s) linear infinite}
-.arc-track.is-loop .arc-card{margin-right:clamp(14px,2vw,24px)}
-.arc-track.is-loop:hover,.arc-track.is-loop:focus-within,.arc-track.is-paused,.arc-track.is-off{animation-play-state:paused}
-@keyframes arcLoop{to{transform:translateX(-50%)}}
+.arc-track .arc-card{margin-right:clamp(14px,2vw,24px)}
+.arc-track:not(.is-loop){padding-left:var(--gutter)}
 .arc-card{display:block;width:clamp(220px,23vw,340px);flex-shrink:0}
 .arc-media{position:relative;aspect-ratio:4/5;overflow:hidden;border:1px solid var(--line);background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/12.5% 11.1%,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/12.5% 11.1%,radial-gradient(circle at 50% 42%,#191919,#060606 72%)}
 .arc-media > img,.arc-media > .ph{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.68);transition:filter .6s,transform 1s var(--ease-out)}
@@ -1109,12 +1110,79 @@ const CONFIG = {
       </a>`).join('');
     const loop = sold.length >= 4 && !RM;
     const track = $('#arc-track');
-    track.innerHTML = loop ? html(false) + html(true) : html(false);
+    // three identical sets: the middle one is home, so there is room to swipe both ways
+    track.innerHTML = loop ? html(true) + html(false) + html(true) : html(false);
     track.classList.toggle('is-loop', loop);
-    track.style.setProperty('--arc-dur', `${Math.max(24, sold.length * 7)}s`);
+    arcStrip.reset(loop ? sold.length : 0);
   }
-  // the archive strip only animates while it's on screen
-  if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => $('#arc-track').classList.toggle('is-off', !en.isIntersecting)).observe($('#archive'));
+  const arcStrip = (() => {
+    const view = $('.arc-viewport'), track = $('#arc-track');
+    const SPEED = 32, REST = 2500;               // px per second · pause after the last touch
+    let count = 0, pos = 0, last = 0, raf = 0, idleAt = 0, visible = false, held = false, drag = null;
+    const setWidth = () => (count ? track.children[count].offsetLeft - track.children[0].offsetLeft : 0);
+    const home = () => {                          // jump to the same spot in the middle set (looks identical)
+      const w = setWidth();
+      if (!w) return;
+      const x = view.scrollLeft, next = w + (((x % w) + w) % w);
+      if (Math.abs(next - x) > 1) view.scrollLeft = next;
+      pos = view.scrollLeft;
+    };
+    const touch = () => { idleAt = performance.now() + REST; };
+    const tick = now => {
+      raf = 0;
+      if (!count || !visible) return;
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(.05, last ? (now - last) / 1000 : 0);
+      last = now;
+      if (held || drag || now < idleAt || document.documentElement.classList.contains('modal-open')) { pos = -1; return; }
+      if (pos < 0) home();
+      pos += SPEED * dt;
+      const w = setWidth();
+      if (w && pos >= w * 2) pos -= w;
+      view.scrollLeft = pos;
+    };
+    const start = () => { last = 0; if (!raf && count && visible) raf = requestAnimationFrame(tick); };
+    view.addEventListener('touchstart', () => { held = true; }, { passive: true });
+    for (const type of ['touchend', 'touchcancel']) view.addEventListener(type, () => { held = false; touch(); }, { passive: true });
+    view.addEventListener('scroll', () => { if (pos < 0) touch(); }, { passive: true });   // momentum after a swipe
+    view.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { pos = -1; touch(); } }, { passive: true });
+    view.addEventListener('focusin', () => { if (view.matches(':has(:focus-visible)')) held = true; });
+    view.addEventListener('focusout', () => { held = false; touch(); });
+    if (FINE) {
+      view.addEventListener('pointerenter', () => { held = true; });
+      view.addEventListener('pointerleave', () => { if (!drag) { held = false; idleAt = 0; } });
+      view.addEventListener('dragstart', e => e.preventDefault());
+      view.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        home();
+        drag = { x: e.clientX, from: view.scrollLeft, moved: false };
+      });
+      addEventListener('pointermove', e => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x;
+        if (!drag.moved && Math.abs(dx) < 6) return;
+        drag.moved = true;
+        view.classList.add('is-dragging');
+        view.scrollLeft = drag.from - dx;
+      });
+      const drop = () => {
+        if (!drag) return;
+        if (drag.moved) {                         // a drag must not open the piece under the cursor
+          const stop = e => { e.preventDefault(); e.stopPropagation(); };
+          addEventListener('click', stop, { capture: true, once: true });
+          setTimeout(() => removeEventListener('click', stop, { capture: true }), 0);
+        }
+        drag = null;
+        view.classList.remove('is-dragging');
+        held = view.matches(':hover');
+        touch();
+      };
+      addEventListener('pointerup', drop);
+      addEventListener('pointercancel', drop);
+    }
+    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { visible = en.isIntersecting; start(); }).observe(view);
+    return { reset(n) { count = n; pos = -1; start(); } };
+  })();
   const addBtn = (p) => {
     const on = order.has(p.id);
     return `<button class="card-add" type="button" data-id="${esc(p.id)}" aria-pressed="${on}" aria-label="${on ? 'Remove' : 'Add'} ${esc(p.name)} ${on ? 'from' : 'to'} your order" data-cursor="link">

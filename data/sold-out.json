@@ -17,38 +17,6 @@
    ]
   },
   {
-   "id": "sold-bape-pink-camo-shorts",
-   "brand": "BAPE",
-   "name": "Pink Camo Shorts",
-   "cat": "shorts",
-   "size": "",
-   "status": "sold",
-   "created": "2026-11-28T10:43:40.199536+00:00",
-   "imgs": [
-    {
-     "url": "assets/generated/sold-out/bape-pink-camo-shorts-1a-c473e4d6-t-1125.webp",
-     "srcset": "assets/generated/sold-out/bape-pink-camo-shorts-1a-c473e4d6-t-600.webp 600w, assets/generated/sold-out/bape-pink-camo-shorts-1a-c473e4d6-t-1125.webp 1125w",
-     "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADwAwCdASoQABQAPu1iqU2ppaOiMAgBMB2JbACo9CFmL2WwxGB6xySAAP7v0VSL8hSBOTyM0P49RJv1FI1WHFZll3AamJnB6BBYmSHvAOfqOOZNRU1DGa0UYMXy+4PRq5tm8m0/cTsAAA=="
-    }
-   ]
-  },
-  {
-   "id": "sold-bape-navy-camo-shorts",
-   "brand": "BAPE",
-   "name": "Navy Camo Shorts",
-   "cat": "shorts",
-   "size": "",
-   "status": "sold",
-   "created": "2026-11-28T10:43:24.607524+00:00",
-   "imgs": [
-    {
-     "url": "assets/generated/sold-out/bape-navy-camo-shorts-1a-81456584-t-1125.webp",
-     "srcset": "assets/generated/sold-out/bape-navy-camo-shorts-1a-81456584-t-600.webp 600w, assets/generated/sold-out/bape-navy-camo-shorts-1a-81456584-t-1125.webp 1125w",
-     "lqip": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAACwAwCdASoQABQAPu1iqU2ppaOiMAgBMB2JZQCsAB3erY+ujOMjUAD+79eZWyJbPl2Lv9i9bbvwyLZFaT+7YWdlrU8lHFMycGiSdXxOVTkce0JazWorL9IpxJ90Dc2WcqZA5ruTJ1A6AAAA"
-    }
-   ]
-  },
-  {
    "id": "sold-rose-print-sweatshorts",
    "brand": "",
    "name": "Rose Print Sweatshorts",
