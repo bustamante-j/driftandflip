@@ -18,14 +18,6 @@
 <link id="fonts-css" rel="stylesheet" media="print" onload="this.media='all'"
   href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Cormorant+Garamond:ital,wght@1,500&family=Grenze+Gotisch:wght@700;800&family=Space+Mono:wght@400;700&display=swap">
 <noscript><style>.preloader,.cursor{display:none!important}</style></noscript>
-<script>
-  // Vercel Web Analytics (page views). Only on Vercel/custom domain — enable it in the Vercel dashboard → Analytics.
-  if (!/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) && location.protocol.startsWith('http')) {
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-    const s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js'; document.head.appendChild(s);
-  }
-</script>
-
 <style>
 /* ============================================================
    TOKENS
@@ -243,7 +235,8 @@ section{position:relative}
 .card:hover .card-media > img,.card:hover .card-media > .ph{transform:scale(1.07)}
 .card-media > img.alt{position:absolute;inset:0;opacity:0;transition:opacity .6s var(--ease-out),transform 1s var(--ease-out)}
 .card:hover .card-media > img.alt{opacity:1}
-.grid-empty{grid-column:1 / -1;text-align:center;padding:clamp(60px,10vw,140px) 0;font-size:clamp(48px,8vw,120px)}
+.grid-empty{display:grid;justify-items:center;gap:18px;text-align:center;padding:clamp(48px,8vw,100px) var(--gutter)}
+.grid-empty p{font-size:clamp(40px,7vw,88px);line-height:1}
 .card-tag{position:absolute;left:10px;top:10px;padding:4px 8px;background:rgba(0,0,0,.72);border:1px solid var(--line);z-index:2}
 .card-info{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding-top:12px}
 .card-brand{grid-column:1 / -1;color:var(--muted);font-size:12px}
@@ -393,7 +386,7 @@ html.has-cursor.modal-open .m-media.is-zoom{cursor:zoom-out!important}
 .bag-head{display:flex;align-items:center;gap:14px;padding:18px 24px 14px;border-bottom:1px solid var(--line)}
 .bag-head h2{font-size:clamp(40px,5vw,52px);line-height:1}
 .bag-n{color:var(--muted);flex:1;align-self:flex-end;padding-bottom:8px}
-.bag-steps{display:flex;gap:24px;list-style:none;padding:0 24px;border-bottom:1px solid var(--line)}
+.bag-steps{display:flex;gap:clamp(16px,5vw,24px);list-style:none;padding:0 24px;border-bottom:1px solid var(--line)}
 .bag-steps li{position:relative;padding:12px 0;color:var(--muted);transition:color .3s}
 .bag-steps li.is-on{color:var(--ivory)}
 .bag-steps li::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--ivory);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease-out)}
@@ -443,13 +436,26 @@ html.has-cursor.modal-open .m-media.is-zoom{cursor:zoom-out!important}
 .bag-foot[hidden]{display:none}
 .sum-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;color:var(--muted)}
 .sum-row span:last-child{color:var(--ivory);font-variant-numeric:tabular-nums}
-.sum-big{margin:2px 0 6px}
-.sum-big .goth{font-size:46px;line-height:1}
-.rc-figure img{display:block;width:100%;height:auto;border:1px solid var(--line);margin-top:20px}
-.rc-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.rc-hint{color:var(--ivory);font-size:12px;line-height:1.6}
-.rc-hint:empty{display:none}
-.rc-links{display:flex;justify-content:space-between;gap:16px}
+.order-caption{color:var(--muted);font-size:14px;line-height:1.5}
+.order-notice{margin-top:14px;padding:12px 14px;border-inline-start:2px solid var(--ivory);background:#171715;overflow-wrap:anywhere}
+.order-notice:empty{display:none}
+.order-notice ul{margin:6px 0 0 1.15em}
+.order-heading{font-size:clamp(30px,8vw,44px);line-height:1.05;margin:18px 0 10px}
+.review-list{list-style:none}
+.review-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.review-item small{display:block;color:var(--muted);margin-top:3px}
+.review-subtotal{display:flex;justify-content:space-between;gap:12px;margin-top:14px}
+.review-details{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:20px 0 16px}
+.review-details dt{color:var(--muted)}
+.review-details dd{overflow-wrap:anywhere;white-space:pre-wrap}
+.rc-help{margin:14px 0 16px}
+.rc-preview{margin-top:16px}
+.rc-preview summary{cursor:pointer;min-height:44px;padding:10px 0}
+.rc-preview img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.rc-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
+.rc-fallback{margin-top:12px}
+.rc-fallback textarea{width:100%;min-height:100px;margin-top:7px;padding:8px;border:1px solid var(--line-strong);background:#101010;color:var(--ivory);font:inherit}
+.bag-foot .order-caption{font-size:13px}
 
 /* floating order pill */
 .order-pill{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:90;display:flex;align-items:center;gap:12px;height:60px;padding:0 8px 0 20px;
@@ -637,7 +643,7 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
       <h2 id="shop-title" class="sec-title goth chrome" data-split>The Rack</h2>
       <span class="sec-count mono" id="shop-count" aria-live="polite"></span>
     </div>
-    <div class="toolbar">
+    <div class="toolbar" id="shop-toolbar" hidden>
       <div class="filters" role="group" aria-label="Filter by category" id="filters"></div>
       <div class="tools" id="tools">
         <div class="search">
@@ -655,7 +661,11 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
         </select>
       </div>
     </div>
-    <div class="grid" id="grid"></div>
+    <div class="grid-empty" id="shop-state">
+      <p class="goth chrome" id="shop-status" role="status" tabindex="-1">Loading the rack…</p>
+      <button class="btn btn-ghost" id="shop-retry" type="button" hidden>Try again</button>
+    </div>
+    <div class="grid" id="grid" aria-busy="true"></div>
     <div class="grid-none" id="grid-none" hidden>
       <p class="goth chrome">Nothing matches</p>
       <button class="btn btn-ghost" type="button" id="grid-reset">Clear filters</button>
@@ -718,6 +728,10 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
         <div><dt>Cond.</dt><dd id="m-cond"></dd></div>
         <div><dt>Type</dt><dd id="m-cat"></dd></div>
       </dl>
+      <div class="field" id="m-size-picker" hidden>
+        <label for="m-size-select">Choose a size</label>
+        <select id="m-size-select"></select>
+      </div>
       <div class="m-measure" id="m-measure" hidden>
         <div class="m-measure-head">
           <span class="mono">Measurements</span>
@@ -747,13 +761,15 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
       <button class="m-btn" id="bag-close" type="button" aria-label="Close order" data-cursor="link" autofocus><svg><use href="#i-close"/></svg></button>
     </header>
     <ol class="bag-steps mono" aria-label="Steps">
-      <li data-step="order" class="is-on" aria-current="step">01 Order</li>
-      <li data-step="receipt">02 Receipt</li>
+      <li data-step="order" class="is-on" aria-current="step">Order</li>
+      <li data-step="review">Review</li>
+      <li data-step="receipt">Receipt</li>
     </ol>
 
     <!-- step 1 -->
     <div class="bag-view" data-view="order">
       <div class="bag-body">
+        <div class="order-notice" id="bag-alert" role="status" tabindex="-1"></div>
         <ul class="bag-list" id="bag-list"></ul>
         <div class="bag-empty" id="bag-empty" hidden>
           <p class="goth chrome">Nothing yet</p>
@@ -763,12 +779,12 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
           <p class="bag-label mono">Your details</p>
           <div class="field">
             <label for="f-name">Name</label>
-            <input id="f-name" name="name" autocomplete="name" required aria-describedby="e-name">
+            <input id="f-name" name="name" autocomplete="name" maxlength="100" required aria-describedby="e-name">
             <p class="err" id="e-name"></p>
           </div>
           <div class="field">
             <label for="f-contact">Mobile no. or FB name</label>
-            <input id="f-contact" name="contact" autocomplete="tel" required aria-describedby="e-contact">
+            <input id="f-contact" name="contact" autocomplete="tel" maxlength="100" required aria-describedby="e-contact">
             <p class="err" id="e-contact"></p>
           </div>
           <fieldset class="field">
@@ -781,46 +797,70 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
           </fieldset>
           <div class="field" id="field-address" hidden>
             <label for="f-address">Delivery address</label>
-            <textarea id="f-address" name="address" rows="2" autocomplete="street-address" aria-describedby="e-address"></textarea>
+            <textarea id="f-address" name="address" rows="2" autocomplete="street-address" maxlength="300" aria-describedby="e-address"></textarea>
             <p class="err" id="e-address"></p>
           </div>
           <div class="field">
-            <label for="f-payment">Payment</label>
+            <label for="f-payment">Preferred payment</label>
             <select id="f-payment" name="payment"></select>
           </div>
           <div class="field">
             <label for="f-notes">Notes <span class="opt">optional</span></label>
-            <textarea id="f-notes" name="notes" rows="2"></textarea>
+            <textarea id="f-notes" name="notes" rows="2" maxlength="500"></textarea>
           </div>
         </form>
       </div>
       <div class="bag-foot" id="bag-foot">
         <div class="sum-row mono"><span id="sum-label">Subtotal</span><span id="sum-sub"></span></div>
-        <div class="sum-row mono" id="sum-ship" hidden><span>Shipping</span><span>To be confirmed</span></div>
-        <div class="sum-row sum-big"><span class="mono">Total</span><span class="goth chrome" id="sum-total"></span></div>
-        <button class="btn btn-primary btn-shine btn-block" type="submit" form="bag-form" id="bag-generate" data-cursor="link">
-          <span class="spin" aria-hidden="true"></span><span class="btn-label">Generate receipt</span>
+        <p class="order-caption" id="sum-ship" hidden>Shipping is confirmed in Messenger.</p>
+        <button class="btn btn-primary btn-shine btn-block" type="submit" form="bag-form" id="bag-review" data-cursor="link">
+          Review order
         </button>
       </div>
     </div>
 
     <!-- step 2 -->
-    <div class="bag-view" data-view="receipt" hidden>
+    <div class="bag-view" data-view="review" hidden>
       <div class="bag-body">
-        <figure class="rc-figure"><img id="rc-img" alt="Your order receipt"></figure>
+        <h3 class="goth chrome order-heading" id="review-title" tabindex="-1">Review your order</h3>
+        <div class="order-notice" id="review-notice" role="status" tabindex="-1"></div>
+        <ul class="review-list" id="review-items"></ul>
+        <div class="review-subtotal"><strong>Items subtotal</strong><strong id="review-subtotal"></strong></div>
+        <p class="order-caption" id="review-shipping" hidden>Shipping is confirmed in Messenger.</p>
+        <dl class="review-details" id="review-details"></dl>
+        <p class="order-caption">Confirm availability and the final amount in Messenger before paying.</p>
       </div>
       <div class="bag-foot">
-        <button class="btn btn-primary btn-shine btn-block" type="button" id="rc-send" data-cursor="link">
-          <svg aria-hidden="true"><use href="#i-send"/></svg>Send to our page
+        <button class="btn btn-primary btn-shine btn-block" type="button" id="bag-generate" data-cursor="link">
+          <span class="spin" aria-hidden="true"></span><span class="btn-label">Generate receipt</span>
         </button>
-        <div class="rc-row">
-          <button class="btn btn-ghost" type="button" id="rc-download" data-cursor="link"><svg aria-hidden="true"><use href="#i-download"/></svg>Download</button>
-          <button class="btn btn-ghost" type="button" id="rc-copy" data-cursor="link"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copy text</button>
+        <button class="link-btn" type="button" id="review-back">← Edit order</button>
+      </div>
+    </div>
+
+    <!-- step 3 -->
+    <div class="bag-view" data-view="receipt" hidden>
+      <div class="bag-body">
+        <h3 class="goth chrome order-heading" id="rc-title" tabindex="-1">Your receipt is ready</h3>
+        <p class="order-caption rc-help">Download the PNG, then open Messenger and attach it to your chat with Drift &amp; Flip. Wait for our confirmation before paying.</p>
+        <p class="order-caption" id="rc-reference"></p>
+        <details class="rc-preview" id="rc-preview">
+          <summary>Preview receipt</summary>
+          <img id="rc-img" alt="Order summary · Payment pending">
+        </details>
+        <div class="rc-fallback" id="rc-fallback" hidden>
+          <label for="rc-text">Copy this order text and paste it into Messenger</label>
+          <textarea id="rc-text" readonly></textarea>
         </div>
-        <p class="rc-hint mono" id="rc-hint" aria-live="polite"></p>
+      </div>
+      <div class="bag-foot">
+        <a class="btn btn-primary btn-shine btn-block" id="rc-download" download data-cursor="link"><svg aria-hidden="true"><use href="#i-download"/></svg>Download receipt</a>
+        <a class="btn btn-ghost btn-block" id="rc-chat" target="_blank" rel="noopener" data-cursor="link"><svg aria-hidden="true"><use href="#i-send"/></svg>Open Messenger</a>
+        <p class="order-caption" id="rc-hint" role="status" hidden></p>
         <div class="rc-links">
           <button class="link-btn" type="button" id="rc-back">← Edit order</button>
-          <a class="link-btn" id="rc-chat" href="#" target="_blank" rel="noopener">Open our chat ↗</a>
+          <a class="link-btn" id="rc-open" target="_blank" rel="noopener">Open PNG ↗</a>
+          <button class="link-btn" type="button" id="rc-copy">Copy order text</button>
         </div>
       </div>
     </div>
@@ -848,38 +888,20 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
    ✦ EDIT HERE ✦
    - currency, links, payment options: your settings
      (instagram: leave "" to hide it)
-   - sanity: products + photos come from your Sanity Studio.
-       Leave projectId "" to show SAMPLE_PRODUCTS below instead.
    ========================================================================== */
 const CONFIG = {
   currency: '₱',
   facebook: 'https://www.facebook.com/profile.php?id=61577872667624',
   messenger: 'https://m.me/61577872667624',   // opens a Messenger chat with the page
   instagram: '',
-  payments: ['GCash', 'Bank transfer', 'Cash on meet-up'],
+  payments: {
+    'Meet-up': ['GCash', 'Bank transfer', 'Cash on meet-up'],
+    'Pick-up': ['GCash', 'Bank transfer'],
+    Delivery: ['GCash', 'Bank transfer'],
+  },
   newDays: 7,                                  // "New" badge for pieces added in the last N days
-  sanity: { projectId: '', dataset: 'production', apiVersion: '2025-02-19' },
 };
 
-// Shown only when Sanity isn't connected (projectId empty).
-// status: available | reserved | sold · m: measurements in cm · daysAgo: when it was listed
-const SAMPLE_PRODUCTS = [
-  { id:'ch-cemetery-tee',   brand:'Chrome Hearts', name:'Cemetery Cross Tee',    cat:'shirts', price:18500, size:'L',   cond:'9/10', daysAgo:1,  m:{ chest:56, length:73 } },
-  { id:'stussy-stock-tee',  brand:'Stüssy',        name:'Stock Logo Tee',        cat:'shirts', price:2800,  size:'XL',  cond:'DS',   daysAgo:3,  m:{ chest:60, length:76 } },
-  { id:'ch-horseshoe-tee',  brand:'Chrome Hearts', name:'Horseshoe Pocket Tee',  cat:'shirts', price:16000, size:'M',   cond:'9/10', daysAgo:12, m:{ chest:53, length:70 } },
-  { id:'stussy-8ball-tee',  brand:'Stüssy',        name:'8 Ball Tee',            cat:'shirts', price:3200,  size:'L',   cond:'DS',   daysAgo:20, m:{ chest:57, length:74 } },
-  { id:'ch-cross-shorts',   brand:'Chrome Hearts', name:'Cross Patch Sweatshort',cat:'shorts', price:29000, size:'L',   cond:'9/10', daysAgo:2,  m:{ waist:40, length:52, inseam:20 } },
-  { id:'stussy-water-short',brand:'Stüssy',        name:'Big Basic Water Short', cat:'shorts', price:4200,  size:'M',   cond:'DS',   daysAgo:9,  m:{ waist:36, length:48, inseam:15 } },
-  { id:'stussy-mesh-short', brand:'Stüssy',        name:'Stock Mesh Short',      cat:'shorts', price:3800,  size:'L',   cond:'9/10', daysAgo:15, m:{ waist:39, length:50, inseam:18 } },
-  { id:'ch-dagger-shorts',  brand:'Chrome Hearts', name:'Dagger Sweatshort',     cat:'shorts', price:26500, size:'M',   cond:'8/10', daysAgo:6,  status:'reserved', m:{ waist:37, length:51, inseam:19 } },
-  { id:'ch-trucker',        brand:'Chrome Hearts', name:'Cross Patch Trucker',   cat:'hats',   price:19500, size:'OS',  cond:'DS',   daysAgo:4 },
-  { id:'stussy-stock-cap',  brand:'Stüssy',        name:'Big Stock Cap',         cat:'hats',   price:2600,  size:'OS',  cond:'DS',   daysAgo:25 },
-  { id:'stussy-bucket',     brand:'Stüssy',        name:'Stock Bucket Hat',      cat:'hats',   price:3000,  size:'S/M', cond:'9/10', daysAgo:30 },
-  { id:'ch-malibu-ls',      brand:'Chrome Hearts', name:'Malibu Longsleeve',     cat:'shirts', price:22000, size:'M',   cond:'8/10', daysAgo:40, status:'sold' },
-  { id:'ch-scroll-tee',     brand:'Chrome Hearts', name:'Scroll Label Tee',      cat:'shirts', price:17500, size:'L',   cond:'9/10', daysAgo:45, status:'sold' },
-  { id:'stussy-tour-tee',   brand:'Stüssy',        name:'World Tour Tee',        cat:'shirts', price:3400,  size:'M',   cond:'DS',   daysAgo:50, status:'sold' },
-  { id:'ch-baseball-cap',   brand:'Chrome Hearts', name:'Cross Baseball Cap',    cat:'hats',   price:21000, size:'OS',  cond:'9/10', daysAgo:60, status:'sold' },
-];
 /* ========================================================================== */
 
 (() => {
@@ -903,20 +925,11 @@ const SAMPLE_PRODUCTS = [
     shorts: { body:`<path class="g" d="M46 44H154L168 170 114 178 100 100 86 178 32 170Z"/><path class="s" d="M46 58H154M100 58V100M58 58q4 22-6 34M142 58q-4 22 6 34"/>`, mark:[134, 140, 22] },
     hats:   { body:`<path class="g" d="M40 132C40 70 74 52 106 52S170 74 170 132Z"/><path class="g" d="M36 130C92 120 150 122 194 144 186 160 160 160 132 152 100 144 64 142 36 146Z"/><path class="s" d="M106 52Q96 90 98 130M106 52q16 36 20 76M74 66q-10 30-10 64"/><circle cx="106" cy="52" r="3" fill="url(#g-chrome-b)"/>`, mark:[104, 100, 26] },
   };
-  // Sanity image CDN: 4:5 crop around the hotspot you set in the Studio, auto WebP/AVIF
-  const imgUrl = (im, w) => {
-    if (im.local) return im.url;
-    let u = `${im.url}?w=${w}&h=${Math.round(w * 1.25)}&fit=crop&auto=format&q=80`;
-    if (im.hotspot) u += `&crop=focalpoint&fp-x=${(+im.hotspot.x).toFixed(3)}&fp-y=${(+im.hotspot.y).toFixed(3)}`;
-    return u;
-  };
   const photo = (p, i = 0, sizes = '(min-width:1200px) 25vw, (min-width:768px) 33vw, 50vw', cls = '') => {
     const im = p.imgs && p.imgs[i];
     if (!im) return '';
-    const srcset = im.srcset ? ` srcset="${esc(im.srcset)}" sizes="${sizes}"`          // pre-built (sold-out folder)
-      : im.local ? '' : ` srcset="${[400, 700, 1000, 1400].map(w => `${imgUrl(im, w)} ${w}w`).join(', ')}" sizes="${sizes}"`;
-    const bg = im.lqip ? ` style="background:url(${im.lqip}) center/cover"` : '';
-    return `<img${cls ? ` class="${cls}"` : ''} src="${imgUrl(im, 800)}"${srcset} alt="${esc(p.brand + ' ' + p.name)}" loading="lazy" decoding="async" width="800" height="1000"${bg}>`;
+    const srcset = im.srcset ? ` srcset="${esc(im.srcset)}" sizes="${sizes}"` : '';
+    return `<img${cls ? ` class="${cls}"` : ''} src="${esc(im.url)}"${srcset} alt="${esc(p.brand + ' ' + p.name)}" loading="lazy" decoding="async" width="800" height="1000">`;
   };
   function art(p, sizes) {
     if (p.imgs && p.imgs.length) return photo(p, 0, sizes);
@@ -928,65 +941,68 @@ const SAMPLE_PRODUCTS = [
   }
 
   /* ---------- RENDER ---------- */
-  /* ---------- products: Sanity (or samples) ---------- */
+  /* ---------- products: Supabase and the existing Archive ---------- */
   let PRODUCTS = [];
+  let STYLES = new Map();
   const DAY = 864e5;
   const isAvail = p => p.status === 'available';
   const isNew = p => isAvail(p) && p.created && Date.now() - p.created < (CONFIG.newDays || 7) * DAY;
+  const styleKey = p => p.style_id || p.id;
+  const productHash = (key, sizeId) => '#item/' + [key, sizeId].filter(Boolean).map(encodeURIComponent).join('/');
+  const stylePrice = style => style.price == null ? 'Sold out'
+    : style.price === style.maxPrice ? money(style.price) : `${money(style.price)}–${money(style.maxPrice)}`;
+  function groupStyles(products) {
+    const groups = new Map();
+    for (const product of products) {
+      const key = styleKey(product);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(product);
+    }
+    return new Map([...groups.entries()].map(([key, variants]) => {
+      variants.sort((a, b) => (a.size_position || 0) - (b.size_position || 0));
+      const available = variants.filter(isAvail);
+      const inRack = variants.filter(p => !p.sold);
+      const preferred = available.length ? available : inRack.length ? inRack : variants;
+      const prices = preferred.filter(p => p.price != null).map(p => Number(p.price));
+      return [key, {
+        ...preferred[0], key, variants,
+        created: Math.max(...preferred.map(p => p.created)),
+        price: prices.length ? Math.min(...prices) : null,
+        maxPrice: prices.length ? Math.max(...prices) : null,
+      }];
+    }));
+  }
   // one shape for both sources
   const normalize = p => {
     const status = ['available', 'reserved', 'sold'].includes(p.status) ? p.status : (p.sold ? 'sold' : 'available');
-    const created = p.created ? Date.parse(p.created) : (p.daysAgo != null ? Date.now() - p.daysAgo * DAY : 0);
+    const created = p.created ? Date.parse(p.created) : 0;
     return { ...p, status, sold: status === 'sold', created: created || 0, m: p.m || null,
-      imgs: p.imgs || (p.img ? [{ url: p.img, local: true }] : []) };
+      imgs: p.imgs || (p.img ? [{ url: p.img }] : []) };
   };
   // sold pieces from assets/products/sold-out/ (built by scripts/build_sold.py → data/sold-out.json)
   async function loadSoldFolder() {
     try {
-      const res = await fetch('data/sold-out.json', { cache: 'no-cache' });
+      const res = await fetch('data/sold-out.json', { cache: 'no-cache', signal: AbortSignal.timeout(10000) });
       if (!res.ok) return [];
       const { items } = await res.json();
-      return (items || []).map(p => normalize({ ...p, status: 'sold', price: null, folder: true,
-        imgs: (p.imgs || []).map(im => ({ ...im, local: true })) }));
+      return (items || []).map(p => normalize({ ...p, status: 'sold', price: null }));
     } catch (e) { return []; }
   }
-  async function loadProducts() {
-    const [main, folder] = await Promise.all([loadMain(), loadSoldFolder()]);
-    if (main === null) return null;
-    // once real sold photos exist, the example sold items step aside
-    const base = folder.length ? main.filter(p => !(p.sample && p.status === 'sold')) : main;
-    const ids = new Set(base.map(p => p.id));
-    return base.concat(folder.filter(p => !ids.has(p.id)));
-  }
   async function loadMain() {
-    const s = CONFIG.sanity || {};
-    if (!s.projectId) return SAMPLE_PRODUCTS.map(p => normalize({ ...p, sample: true }));
-    const q = `*[_type == "product" && !(_id in path("drafts.**")) && defined(name) && defined(category)]
-      | order(_createdAt desc) {
-        "id": _id, name, "brand": select(brand == "Other" => otherBrand, brand), "cat": category,
-        price, size, "cond": condition, status, sold, "desc": description, "created": _createdAt,
-        "m": measurements{ chest, length, waist, inseam },
-        "imgs": images[defined(asset)]{ hotspot, "url": asset->url, "lqip": asset->metadata.lqip }
-      }`;
-    const url = `https://${s.projectId}.apicdn.sanity.io/v${s.apiVersion}/data/query/${s.dataset}?query=${encodeURIComponent(q)}`;
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 8000);
     try {
-      const res = await fetch(url, { signal: ctrl.signal });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const { result } = await res.json();
-      return (result || []).map(normalize);
+      const { loadPublishedProducts } = await import('./catalog.js');
+      return (await loadPublishedProducts()).map(normalize);
     } catch (e) {
-      console.warn('[Drift&Flip] Could not load products from Sanity:', e);
+      console.warn('[Drift&Flip] Could not load the rack:', e);
       return null;
-    } finally { clearTimeout(timer); }
+    }
   }
 
-  const setShopCount = n => $('#shop-count').textContent = `(${pad(n)}) pieces`;
+  const setShopCount = n => $('#shop-count').textContent = `(${pad(n)}) ${n === 1 ? 'listing' : 'listings'}`;
 
   /* ---------- view state: category + search + brand + sort ---------- */
   const view = { cat: 'all', q: '', brand: 'all', sort: 'new' };
-  const rackOf = () => PRODUCTS.filter(p => !p.sold);
+  const rackOf = () => [...STYLES.values()].filter(p => !p.sold);
   const sortList = list => list.slice().sort((a, b) =>
     view.sort === 'low' ? a.price - b.price || b.created - a.created :
     view.sort === 'high' ? b.price - a.price || b.created - a.created :
@@ -995,7 +1011,8 @@ const SAMPLE_PRODUCTS = [
     if (view.cat !== 'all' && p.cat !== view.cat) return false;
     if (view.brand !== 'all' && p.brand !== view.brand) return false;
     if (!view.q) return true;
-    const hay = `${p.brand} ${p.name} ${p.cat} size ${p.size} ${p.cond || ''}`.toLowerCase();
+    const sizes = p.variants.map(variant => `${variant.size || ''} ${variant.cond || ''}`).join(' ');
+    const hay = `${p.brand} ${p.name} ${p.cat} size ${sizes}`.toLowerCase();
     return view.q.split(/\s+/).every(t => hay.includes(t));
   };
   let flipTl = null;
@@ -1008,7 +1025,7 @@ const SAMPLE_PRODUCTS = [
     const byCard = new Map(cards.map(c => [c.dataset.id, c]));
     let n = 0;
     sortList(rackOf()).forEach(p => {
-      const c = byCard.get(p.id);
+      const c = byCard.get(p.key);
       if (!c) return;
       grid.appendChild(c);
       const show = matches(p);
@@ -1048,9 +1065,10 @@ const SAMPLE_PRODUCTS = [
   $('#f-sort').addEventListener('change', e => { view.sort = e.target.value; applyView(); });
   $('#grid-reset').addEventListener('click', resetView);
 
-  function renderProducts(list) {
-    PRODUCTS = list || [];
-    const rack = rackOf(), sold = PRODUCTS.filter(p => p.sold);
+  function renderProducts(list, failed) {
+    PRODUCTS = list;
+    STYLES = groupStyles(list);
+    const rack = rackOf(), sold = [...STYLES.values()].filter(p => p.sold);
     // category chips
     const filterDefs = [{ key:'all', label:'All' }, ...CATS];
     $('#filters').innerHTML = filterDefs.map(f => {
@@ -1060,11 +1078,16 @@ const SAMPLE_PRODUCTS = [
     // brand options
     const brands = [...new Set(rack.map(p => p.brand))].sort((a, b) => a.localeCompare(b));
     $('#f-brand').innerHTML = `<option value="all">All brands</option>` + brands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+    $('#shop-toolbar').hidden = rack.length === 0;
     $('#tools').hidden = rack.length < 2;
     // grid
-    $('#grid').innerHTML = rack.length ? sortList(rack).map(cardHTML).join('') :
-      `<p class="grid-empty"><span class="goth chrome">${list === null ? 'Refresh the page' : 'Dropping soon'}</span></p>`;
-    setShopCount(rack.length);
+    $('#grid').innerHTML = sortList(rack).map(cardHTML).join('');
+    $('#grid').setAttribute('aria-busy', 'false');
+    $('#shop-state').hidden = rack.length > 0;
+    $('#shop-status').textContent = rack.length ? '' : failed ? 'The rack couldn’t load' : 'Dropping soon';
+    $('#shop-retry').hidden = !failed;
+    if (failed) $('#shop-count').textContent = '';
+    else setShopCount(rack.length);
     $('#grid-none').hidden = true;
     renderArchive(sold);
   }
@@ -1076,7 +1099,7 @@ const SAMPLE_PRODUCTS = [
     if (!sold.length) return;
     $('#archive-count').textContent = `(${pad(sold.length)}) sold`;
     const html = (hidden) => sold.map(p => `
-      <a class="arc-card" href="#item/${esc(p.id)}" data-cursor="view"${hidden ? ' tabindex="-1" aria-hidden="true"' : ''}>
+      <a class="arc-card" href="${productHash(p.key)}" data-cursor="view"${hidden ? ' tabindex="-1" aria-hidden="true"' : ''}>
         <div class="arc-media">${art(p, '240px')}${photo(p, 1, '240px', 'alt')}<div class="sold-mark"><span class="chrome">Sold</span></div></div>
         <span class="arc-brand mono">${p.brand ? esc(p.brand) : '&nbsp;'}</span>
         <span class="arc-name">${esc(p.name)}</span>
@@ -1095,21 +1118,22 @@ const SAMPLE_PRODUCTS = [
       <svg class="i-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="i-check" aria-hidden="true"><use href="#i-check"/></svg><span>${on ? 'Added' : 'Add'}</span></button>`;
   };
   const cardHTML = p => `
-    <div class="card is-${p.status}" data-id="${esc(p.id)}" data-cat="${esc(p.cat)}" data-flip-id="${esc(p.id)}">
-    <a class="card-hit" href="#item/${esc(p.id)}" data-cursor="view">
+    <div class="card is-${p.status}" data-id="${esc(p.key)}" data-cat="${esc(p.cat)}" data-flip-id="${esc(p.key)}">
+    <a class="card-hit" href="${productHash(p.key)}" data-cursor="view">
       <div class="card-media">
         ${art(p)}
         ${photo(p, 1, undefined, 'alt')}
-        <span class="card-badges"><span class="card-tag mono">${esc(p.size)}</span>${isNew(p) ? '<span class="badge-new mono">New</span>' : ''}</span>
+        <span class="card-badges"><span class="card-tag mono">${esc(p.variants.length > 1 ? `${p.variants.length} sizes` : p.size)}</span>${isNew(p) ? '<span class="badge-new mono">New</span>' : ''}</span>
         ${p.status === 'reserved' ? '<div class="res-mark"><span class="mono">Reserved</span></div>' : ''}
       </div>
       <div class="card-info">
         <span class="card-brand mono">${esc(p.brand)}</span>
         <h3 class="card-name">${esc(p.name)}</h3>
-        <span class="price">${money(p.price)}</span>
+        <span class="price">${stylePrice(p)}</span>
+        ${p.variants.length > 1 ? '<span class="card-brand mono">Choose a size</span>' : ''}
       </div>
     </a>
-    ${isAvail(p) ? addBtn(p) : ''}
+    ${p.variants.length === 1 && isAvail(p) ? addBtn(p.variants[0]) : ''}
     </div>`;
 
   /* ---------- order (bag → receipt → Messenger) ---------- */
@@ -1117,7 +1141,26 @@ const SAMPLE_PRODUCTS = [
   const order = initOrder();
 
   let loadedOk = false;
-  const productsReady = loadProducts().then(list => { loadedOk = list !== null; renderProducts(list); order.sync(); });
+  async function refreshCatalog() {
+    $('#grid').setAttribute('aria-busy', 'true');
+    $('#shop-retry').hidden = true;
+    $('#shop-status').textContent = 'Loading the rack…';
+    const [main, archive] = await Promise.all([loadMain(), loadSoldFolder()]);
+    loadedOk = main !== null;
+    const products = main || [];
+    const ids = new Set(products.map(product => product.id));
+    renderProducts(products.concat(archive.filter(product => !ids.has(product.id))), !loadedOk);
+    order.sync();
+  }
+  const productsReady = refreshCatalog();
+  $('#shop-retry').addEventListener('click', async () => {
+    await refreshCatalog();
+    if (loadedOk) {
+      ($('#grid .card-hit') || $('#shop-status')).focus();
+      route();
+      if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+    } else $('#shop-retry').focus();
+  });
 
   // footer + links
   $('#fb-link').href = CONFIG.facebook;
@@ -1441,7 +1484,7 @@ const SAMPLE_PRODUCTS = [
   gsap.to('.progress', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: .3 } });
 
   /* ---------- card tilt + spotlight ---------- */
-  // delegated, so it works for cards rendered after the Sanity fetch
+  // Delegated so it also works for cards added after a catalog retry.
   if (FINE && !RM) {
     const grid = $('#grid');
     let active = null;
@@ -1652,7 +1695,7 @@ const SAMPLE_PRODUCTS = [
   }
 
   /* ==========================================================================
-     ORDER — bag (localStorage) → details → receipt PNG → Messenger
+     ORDER — details → review → download PNG → Messenger
      ========================================================================== */
   function initOrder() {
     const K_BAG = 'df.bag.v1', K_CUS = 'df.customer.v1';
@@ -1661,18 +1704,29 @@ const SAMPLE_PRODUCTS = [
       set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
     };
     const G = () => typeof gsap !== 'undefined' && !RM;
-    let ids = store.get(K_BAG, []);
-    if (!Array.isArray(ids)) ids = [];
+    const storedIds = () => {
+      const value = store.get(K_BAG, []);
+      return Array.isArray(value) ? [...new Set(value.filter(id => typeof id === 'string'))] : [];
+    };
+    let ids = storedIds();
     const subs = [];
     const byId = id => PRODUCTS.find(p => p.id === id);
     const items = () => ids.map(byId).filter(Boolean);
-    const total = () => items().reduce((s, p) => s + (Number(p.price) || 0), 0);
+    const subtotalOf = list => list.reduce((cents, p) => cents + Math.round(Number(p.price) * 100), 0) / 100;
+    const total = () => subtotalOf(items());
     const has = id => ids.includes(id);
-    const changed = () => { store.set(K_BAG, ids); updateUI(); subs.forEach(f => f()); };
+    function changed(keepReview = false) {
+      store.set(K_BAG, ids);
+      updateUI();
+      subs.forEach(f => f());
+      if (!keepReview && dlg.open && currentView !== 'order') {
+        showOrder('Your bag changed. Review your order again.');
+      }
+    }
 
     const dlg = $('#bag'), panel = $('.bag-panel', dlg), form = $('#bag-form');
     const isDelivery = () => form.elements.method.value === 'Delivery';
-    let closing = false, receipt = null, receiptUrl = null, triedSubmit = false;
+    let closing = false, currentView = 'order', review = null, activeCheck = null, receipt = null, triedSubmit = false;
 
     /* ---- public actions ---- */
     function add(id) {
@@ -1684,7 +1738,12 @@ const SAMPLE_PRODUCTS = [
       const i = ids.indexOf(id);
       if (i < 0) return;
       ids.splice(i, 1); changed();
-      if (undo) toast('Removed from order', { label: 'Undo', run: () => { if (!has(id)) { ids.splice(i, 0, id); changed(); } } });
+      if (undo) toast('Removed from order', { label: 'Undo', run: () => {
+        if (!has(id) && byId(id) && isAvail(byId(id))) {
+          ids.splice(i, 0, id);
+          changed();
+        }
+      } });
     }
     function sync() {
       if (!loadedOk) return;
@@ -1759,15 +1818,17 @@ const SAMPLE_PRODUCTS = [
       $('#bag-empty').hidden = !empty;
       form.hidden = empty;
       $('#bag-foot').hidden = empty;
-      $('#bag-clear').hidden = empty;
-      $('#sum-label').textContent = `Subtotal · ${list.length} piece${list.length === 1 ? '' : 's'}`;
+      $('#bag-clear').hidden = empty || currentView !== 'order';
+      $('#sum-label').textContent = `Items subtotal · ${list.length} piece${list.length === 1 ? '' : 's'}`;
       $('#sum-sub').textContent = money(total());
-      $('#sum-total').textContent = money(total()) + (isDelivery() ? '+' : '');
       $('#sum-ship').hidden = !isDelivery();
       $('#field-address').hidden = !isDelivery();
     }
 
     function setView(name, animate = true) {
+      if (currentView === 'receipt' && name !== 'receipt') clearReceipt();
+      currentView = name;
+      $('#bag-clear').hidden = name !== 'order' || !items().length;
       $$('.bag-view', dlg).forEach(v => { v.hidden = v.dataset.view !== name; });
       $$('.bag-steps li', dlg).forEach(li => {
         const on = li.dataset.step === name;
@@ -1776,11 +1837,21 @@ const SAMPLE_PRODUCTS = [
       });
       const view = $(`.bag-view[data-view="${name}"]`, dlg);
       $('.bag-body', view).scrollTop = 0;
-      if (animate && G()) gsap.fromTo(view.children, { x: name === 'receipt' ? 60 : -60, opacity: 0 }, { x: 0, opacity: 1, duration: .7, ease: 'expo.out', stagger: .06 });
+      if (animate && G()) gsap.fromTo(view.children, { x: name === 'order' ? -30 : 30, opacity: 0 }, { x: 0, opacity: 1, duration: .45, ease: 'expo.out', stagger: .04 });
+    }
+
+    function showOrder(notice = '') {
+      review = null;
+      activeCheck = null;
+      setReviewBusy(false);
+      $('#bag-alert').textContent = notice;
+      setView('order');
+      (notice ? $('#bag-alert') : $('#bag-review')).focus();
     }
 
     function open() {
       if (dlg.open) return;
+      $('#bag-alert').textContent = '';
       renderBag();
       setView('order', false);
       dlg.showModal();
@@ -1798,6 +1869,9 @@ const SAMPLE_PRODUCTS = [
       closing = true;
       const done = () => {
         dlg.close(); closing = false;
+        if (currentView === 'receipt') clearReceipt();
+        review = activeCheck = null;
+        setReviewBusy(false);
         document.documentElement.classList.remove('modal-open');
         scrollCtl.lenis?.start();
         updateUI();
@@ -1807,10 +1881,15 @@ const SAMPLE_PRODUCTS = [
     }
 
     /* ---- customer details (remembered for next time) ---- */
-    $('#f-payment').innerHTML = (CONFIG.payments || ['GCash']).map(v => `<option>${esc(v)}</option>`).join('');
     const saved = store.get(K_CUS, {});
-    ['name', 'contact', 'address', 'payment'].forEach(k => { if (saved[k] && form.elements[k]) form.elements[k].value = saved[k]; });
-    if (saved.method) { const r = form.querySelector(`input[name="method"][value="${saved.method}"]`); if (r) r.checked = true; }
+    ['name', 'contact', 'address'].forEach(k => { if (saved[k]) form.elements[k].value = saved[k]; });
+    if (Object.hasOwn(CONFIG.payments, saved.method)) form.elements.method.value = saved.method;
+    function updatePayment(preferred = form.elements.payment.value) {
+      const payment = form.elements.payment;
+      payment.replaceChildren(...CONFIG.payments[form.elements.method.value].map(value => new Option(value, value)));
+      if ([...payment.options].some(option => option.value === preferred)) payment.value = preferred;
+    }
+    updatePayment(saved.payment);
     const saveCustomer = () => {
       const f = form.elements;
       store.set(K_CUS, { name: f.name.value.trim(), contact: f.contact.value.trim(), method: f.method.value, address: f.address.value.trim(), payment: f.payment.value });
@@ -1836,36 +1915,140 @@ const SAMPLE_PRODUCTS = [
       return !bad.length;
     };
     form.addEventListener('input', e => {
-      saveCustomer();
       const k = e.target.name;
       if (rules[k] && (triedSubmit || e.target.getAttribute('aria-invalid') === 'true')) check(k);
-      if (k === 'method') { renderBag(); if (isDelivery() && G()) gsap.from('#field-address', { height: 0, opacity: 0, duration: .5, ease: 'expo.out', clearProps: 'height' }); }
+      if (k === 'method') {
+        updatePayment();
+        renderBag();
+        if (triedSubmit) check('address');
+      }
+      saveCustomer();
     });
     form.addEventListener('focusout', e => { const k = e.target.name; if (rules[k] && triedSubmit) check(k); });
-    form.addEventListener('submit', async e => {
+    form.addEventListener('submit', e => {
       e.preventDefault();
       triedSubmit = true;
       if (!items().length || !validate()) return;
-      const btn = $('#bag-generate');
-      btn.disabled = true; btn.classList.add('is-busy'); $('.btn-label', btn).textContent = 'Generating…';
+      $('#bag-alert').textContent = '';
+      review = buildReview();
+      renderReview(review);
+      setView('review');
+      $('#review-title').focus({ preventScroll: true });
+    });
+
+    /* ---- review and live catalog check ---- */
+    const lineItem = p => ({
+      id: p.id, brand: p.brand, name: p.name, size: p.size, cond: p.cond,
+      price: Number(p.price), code: String(p.id).replace(/[^a-z0-9]/gi, '').slice(-6).toUpperCase(),
+    });
+    function buildReview() {
+      const f = form.elements;
+      const lines = items().map(lineItem);
+      return {
+        name: f.name.value.trim(), contact: f.contact.value.trim(), method: f.method.value,
+        address: isDelivery() ? f.address.value.trim() : '', payment: f.payment.value,
+        notes: f.notes.value.trim(), items: lines, subtotal: subtotalOf(lines),
+      };
+    }
+    function renderReview(order, changes = []) {
+      $('#review-items').innerHTML = order.items.map(item => `
+        <li class="review-item">
+          <span><strong>${esc(item.brand)} ${esc(item.name)}</strong><small>Size ${esc(item.size)}</small></span>
+          <strong>${money(item.price)}</strong>
+        </li>`).join('');
+      $('#review-subtotal').textContent = money(order.subtotal);
+      $('#review-shipping').hidden = order.method !== 'Delivery';
+      const details = [['Name', order.name], ['Contact', order.contact], ['Method', order.method],
+        ['Address', order.address], ['Payment', order.payment], ['Notes', order.notes]];
+      $('#review-details').innerHTML = details.filter(([, value]) => value)
+        .map(([label, value]) => `<dt>${label}</dt><dd>${esc(value)}</dd>`).join('');
+      $('#review-notice').innerHTML = changes.length
+        ? `<strong>Review the updated items before continuing.</strong><ul>${changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : '';
+    }
+    function setReviewBusy(busy) {
+      const button = $('#bag-generate');
+      button.disabled = busy;
+      button.classList.toggle('is-busy', busy);
+      $('.btn-label', button).textContent = busy ? 'Checking your items…' : 'Generate receipt';
+    }
+    function applyLatestItems(order, rows) {
+      const fresh = new Map(rows.map(row => [row.id, row]));
+      const changes = [];
+      const checked = new Set(order.items.map(item => item.id));
+      const available = new Set();
+      for (const old of order.items) {
+        const product = fresh.get(old.id);
+        if (!product || !isAvail(product) || !(Number(product.price) > 0)) {
+          changes.push(`${old.name} is no longer available and was removed.`);
+          continue;
+        }
+        available.add(old.id);
+        if (Number(product.price) !== old.price) {
+          changes.push(`${old.name} changed from ${money(old.price)} to ${money(product.price)}.`);
+        }
+        if (product.name !== old.name || product.brand !== old.brand || product.size !== old.size || product.condition !== old.cond) {
+          changes.push(`${old.name} has updated product details.`);
+        }
+      }
+      if (!changes.length) return changes;
+      const updated = PRODUCTS.flatMap(product => {
+        if (!checked.has(product.id)) return [product];
+        const row = fresh.get(product.id);
+        if (!row) return [];
+        const { name, brand, size, condition, price, status } = row;
+        return [{ ...product, name, brand, size, cond: condition, price, status, sold: status === 'sold' }];
+      });
+      ids = ids.filter(id => !checked.has(id) || available.has(id));
+      renderProducts(updated, false);
+      const brandFilter = $('#f-brand');
+      brandFilter.value = view.brand;
+      if (brandFilter.selectedIndex === -1) view.brand = brandFilter.value = 'all';
+      applyView(false);
+      changed(true);
+      return changes;
+    }
+    $('#bag-generate').addEventListener('click', async () => {
+      const snapshot = review;
+      if (!snapshot || activeCheck) return;
+      activeCheck = snapshot;
+      setReviewBusy(true);
+      const isCurrent = () => activeCheck === snapshot && review === snapshot && dlg.open && !closing && currentView === 'review';
+      let refreshed = false;
       try {
-        const o = buildOrder();
-        const blob = await drawReceipt(o);
-        const file = new File([blob], `DriftAndFlip-${o.no}.png`, { type: 'image/png' });
-        if (receiptUrl) URL.revokeObjectURL(receiptUrl);
-        receiptUrl = URL.createObjectURL(blob);
-        receipt = { o, blob, file };
-        $('#rc-img').src = receiptUrl;
-        $('#rc-hint').textContent = '';
-        setView('receipt');
-        $('#rc-send').focus({ preventScroll: true });
-      } catch (err) {
-        console.error(err);
-        toast('Couldn’t make the receipt — try again');
+        const { loadOrderProducts } = await import('./catalog.js');
+        const rows = await loadOrderProducts(snapshot.items.map(item => item.id));
+        if (!isCurrent()) return;
+        refreshed = true;
+        const changes = applyLatestItems(snapshot, rows);
+        if (changes.length) {
+          if (!items().length) {
+            showOrder('The pieces in your bag are no longer available. Browse the rack to choose another piece.');
+          } else {
+            review = buildReview();
+            renderReview(review, changes);
+            $('#review-notice').focus();
+          }
+          return;
+        }
+        const finalOrder = numberOrder(snapshot);
+        $('.btn-label', $('#bag-generate')).textContent = 'Generating receipt…';
+        const blob = await drawReceipt(finalOrder);
+        if (isCurrent()) showReceipt(finalOrder, blob);
+      } catch {
+        if (!isCurrent()) return;
+        const notice = $('#review-notice');
+        notice.textContent = refreshed
+          ? 'The receipt couldn’t be generated. Try again.'
+          : 'We couldn’t verify prices and stock right now. Your order is still here. Try again.';
+        notice.focus();
       } finally {
-        btn.disabled = false; btn.classList.remove('is-busy'); $('.btn-label', btn).textContent = 'Generate receipt';
+        if (activeCheck === snapshot) {
+          activeCheck = null;
+          setReviewBusy(false);
+        }
       }
     });
+    $('#review-back').addEventListener('click', () => showOrder());
 
     /* ---- order data ---- */
     const rand4 = () => {
@@ -1873,36 +2056,29 @@ const SAMPLE_PRODUCTS = [
       (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : (a[0] = Math.random() * 2 ** 32);
       return a[0].toString(36).toUpperCase().padStart(4, '0').slice(-4);
     };
-    const codeOf = id => String(id).replace(/^drafts\./, '').replace(/[^a-z0-9]/gi, '').slice(-6).toUpperCase();
     const fmtDate = d => d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
-    function buildOrder() {
-      const f = form.elements, d = new Date();
+    function numberOrder(order) {
+      const date = new Date();
       return {
-        no: `DF-${String(d.getFullYear()).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${rand4()}`,
-        date: d,
-        name: f.name.value.trim(),
-        contact: f.contact.value.trim(),
-        method: f.method.value,
-        address: isDelivery() ? f.address.value.trim() : '',
-        payment: f.payment.value,
-        notes: f.notes.value.trim(),
-        items: items().map(p => ({ brand: p.brand, name: p.name, size: p.size, cond: p.cond, price: Number(p.price) || 0, code: codeOf(p.id) })),
-        subtotal: total(),
+        ...order, date,
+        no: `DF-${String(date.getFullYear()).slice(2)}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${rand4()}`,
       };
     }
     const orderText = o => [
-      `DRIFT&FLIP — ORDER ${o.no}`,
+      `DRIFT & FLIP · ORDER SUMMARY · PAYMENT PENDING`,
+      o.no,
       fmtDate(o.date),
       '',
       ...o.items.map((it, i) => `${pad(i + 1)}. ${it.brand} ${it.name} — Size ${it.size} — ${money(it.price)} (#${it.code})`),
       '',
-      `Total: ${money(o.subtotal)}${o.method === 'Delivery' ? ' + shipping' : ''}`,
+      `Items subtotal: ${money(o.subtotal)}`,
+      o.method === 'Delivery' ? 'Shipping is confirmed in Messenger.' : null,
       '',
       `Name: ${o.name}`,
       `Contact: ${o.contact}`,
       `Method: ${o.method}`,
       o.address ? `Address: ${o.address}` : null,
-      `Payment: ${o.payment}`,
+      `Preferred payment: ${o.payment}`,
       o.notes ? `Notes: ${o.notes}` : null,
     ].filter(l => l !== null).join('\n');
 
@@ -1910,13 +2086,19 @@ const SAMPLE_PRODUCTS = [
     let logoImg = null;
     const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
     async function drawReceipt(o) {
-      if (document.fonts) await Promise.all(['700 28px "Space Mono"', '400 20px "Space Mono"', '800 72px "Grenze Gotisch"', '800 30px "Archivo"', '700 24px "Archivo"', 'italic 500 28px "Cormorant Garamond"']
-        .map(f => document.fonts.load(f).catch(() => {})));
+      if (document.fonts) {
+        const fonts = ['700 28px "Space Mono"', '400 20px "Space Mono"', '800 72px "Grenze Gotisch"', '800 30px "Archivo"', '700 24px "Archivo"', 'italic 500 28px "Cormorant Garamond"'];
+        await Promise.race([
+          Promise.all(fonts.map(font => document.fonts.load(font).catch(() => {}))),
+          new Promise(resolve => setTimeout(resolve, 1800)),
+        ]);
+      }
       if (!logoImg) logoImg = await loadImg('assets/logo/logo.webp').catch(() => null);
-      const W = 1080, S = 2;
+      const W = 1080;
       const H = paintReceipt(document.createElement('canvas').getContext('2d'), o, W, 0);
+      const S = Math.min(2, 4096 / H);
       const c = document.createElement('canvas');
-      c.width = W * S; c.height = Math.ceil(H * S);
+      c.width = Math.ceil(W * S); c.height = Math.ceil(H * S);
       const ctx = c.getContext('2d');
       ctx.scale(S, S);
       paintReceipt(ctx, o, W, H);
@@ -1928,8 +2110,8 @@ const SAMPLE_PRODUCTS = [
       const MONO = '"Space Mono", ui-monospace, monospace', GOTH = '"Grenze Gotisch", serif',
             WIDE = 'Archivo, "Arial Black", sans-serif', SERIF = '"Cormorant Garamond", Georgia, serif';
       const spacing = v => { if ('letterSpacing' in ctx) ctx.letterSpacing = v + 'px'; };
-      const txt = (s, x, y, font, color = IV, align = 'left', ls = 0) => {
-        ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; spacing(ls); ctx.fillText(s, x, y); spacing(0);
+      const txt = (s, x, y, font, color = IV, align = 'left', ls = 0, maxWidth = R - P) => {
+        ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; spacing(ls); ctx.fillText(s, x, y, maxWidth); spacing(0);
       };
       const wrap = (s, maxW, font) => {
         ctx.font = font; spacing(0);
@@ -1971,26 +2153,26 @@ const SAMPLE_PRODUCTS = [
 
       let y = 64;
       if (logoImg) {
-        const sx = 150, sy = 250, sw = 954, sh = 700, dw = 540, dh = dw * sh / sw;
+        const sx = 150, sy = 250, sw = 954, sh = 700, dw = 430, dh = dw * sh / sw;
         ctx.save(); ctx.globalCompositeOperation = 'screen'; // logo's black background melts into the glow
         ctx.drawImage(logoImg, sx, sy, sw, sh, (W - dw) / 2, y, dw, dh);
         ctx.restore();
         y += dh + 40;
       } else { txt('Drift&Flip', W / 2, y + 100, `800 120px ${GOTH}`, IV, 'center'); y += 160; }
 
-      txt('ORDER RECEIPT', W / 2, y, `700 20px ${MONO}`, MU, 'center', 8); y += 56;
+      txt('ORDER SUMMARY · PAYMENT PENDING', W / 2, y, `700 24px ${MONO}`, IV, 'center', 4); y += 56;
       txt(o.no, W / 2, y, `700 42px ${MONO}`, IV, 'center', 2); y += 40;
       txt(fmtDate(o.date).toUpperCase(), W / 2, y, `400 18px ${MONO}`, MU, 'center', 3); y += 48;
       rule(y, true); y += 60;
 
       const rows = [['NAME', o.name], ['CONTACT', o.contact], ['METHOD', o.method]];
       if (o.address) rows.push(['ADDRESS', o.address]);
-      rows.push(['PAYMENT', o.payment]);
+      rows.push(['PAYMENT CHOICE', o.payment]);
       const LX = P + 210, VW = R - LX;
       for (const [k, v] of rows) {
         txt(k, P, y, `400 17px ${MONO}`, MU, 'left', 4);
         const lines = wrap(v, VW, `700 24px ${WIDE}`);
-        lines.forEach((l, i) => txt(l, LX, y + i * 32, `700 24px ${WIDE}`));
+        lines.forEach((l, i) => txt(l, LX, y + i * 32, `700 24px ${WIDE}`, IV, 'left', 0, VW));
         y += lines.length * 32 + 16;
       }
       y += 14; rule(y); y += 56;
@@ -2001,31 +2183,24 @@ const SAMPLE_PRODUCTS = [
       const NX = P + 64, NW = R - NX - 240;
       o.items.forEach((it, i) => {
         txt(pad(i + 1), P, y + 34, `700 20px ${MONO}`, MU);
-        txt(it.brand.toUpperCase(), NX, y, `400 17px ${MONO}`, MU, 'left', 3);
+        txt(it.brand.toUpperCase(), NX, y, `400 17px ${MONO}`, MU, 'left', 3, NW);
         y += 36;
         const nl = wrap(it.name.toUpperCase(), NW, `800 28px ${WIDE}`);
         txt(money(it.price), R, y, `700 28px ${MONO}`, IV, 'right');
-        nl.forEach((l, j) => txt(l, NX, y + j * 34, `800 28px ${WIDE}`));
+        nl.forEach((l, j) => txt(l, NX, y + j * 34, `800 28px ${WIDE}`, IV, 'left', 0, NW));
         y += (nl.length - 1) * 34 + 32;
-        txt(`SIZE ${it.size}${it.cond ? ' · ' + it.cond : ''} · #${it.code}`, NX, y, `400 17px ${MONO}`, MU, 'left', 2);
+        txt(`SIZE ${it.size}${it.cond ? ' · ' + it.cond : ''} · #${it.code}`, NX, y, `400 17px ${MONO}`, MU, 'left', 2, NW);
         y += 48;
       });
       rule(y); y += 56;
 
-      txt(`SUBTOTAL · ${o.items.length} ${o.items.length === 1 ? 'PIECE' : 'PIECES'}`, P, y, `400 18px ${MONO}`, MU, 'left', 3);
-      txt(money(o.subtotal), R, y, `700 24px ${MONO}`, IV, 'right');
-      y += 40;
+      txt('ITEMS SUBTOTAL', P, y, `700 22px ${MONO}`, IV, 'left', 4);
+      txt(money(o.subtotal), R, y, `800 45px ${WIDE}`, IV, 'right');
+      y += 42;
       if (o.method === 'Delivery') {
-        txt('SHIPPING', P, y, `400 18px ${MONO}`, MU, 'left', 3);
-        txt('TO BE CONFIRMED', R, y, `400 18px ${MONO}`, MU, 'right', 2);
-        y += 40;
+        txt('Shipping is confirmed in Messenger.', P, y, `400 21px ${WIDE}`, MU);
+        y += 36;
       }
-      y += 48;
-      txt('TOTAL', P, y - 10, `700 22px ${MONO}`, IV, 'left', 8);
-      ctx.font = `800 88px ${GOTH}`; ctx.textAlign = 'right'; spacing(0);
-      ctx.fillStyle = chrome(y - 72, y + 8);
-      ctx.fillText(money(o.subtotal), R, y);
-      y += 48;
 
       if (o.notes) {
         rule(y); y += 52;
@@ -2035,73 +2210,63 @@ const SAMPLE_PRODUCTS = [
       }
       rule(y, true); y += 68;
 
-      wrap('Send this receipt to our page to confirm your order.', R - P - 80, `italic 500 32px ${SERIF}`)
+      wrap('Attach this summary in Messenger. Pay after we confirm your order and final amount.', R - P - 80, `italic 500 32px ${SERIF}`)
         .forEach(l => { txt(l, W / 2, y, `italic 500 32px ${SERIF}`, IV, 'center'); y += 40; });
-      y += 6;
-      txt('NOT PROOF OF PAYMENT · ITEMS HELD ONCE CONFIRMED', W / 2, y, `400 15px ${MONO}`, MU, 'center', 2);
-      y += 58;
-
-      // decorative barcode seeded by the receipt number
-      const bw = 560, bh = 76, bx = (W - bw) / 2;
-      let seed = [...o.no].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
-      const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-      ctx.fillStyle = IV;
-      for (let x = bx; x < bx + bw;) {
-        const w = 1 + Math.floor(rnd() * 4);
-        if (x + w > bx + bw) break;
-        ctx.fillRect(x, y, w, bh);
-        x += w + 1 + Math.floor(rnd() * 4);
-      }
-      y += bh + 32;
-      txt(o.no, W / 2, y, `400 16px ${MONO}`, MU, 'center', 8);
-      y += 84;
-      ctx.font = `800 70px ${GOTH}`; ctx.textAlign = 'center'; spacing(0);
-      ctx.fillStyle = chrome(y - 56, y + 8);
-      ctx.fillText('Thank you', W / 2, y);
-      y += 44;
-      txt('DRIFT&FLIP · MODERN CLOTHING · EST. 2025', W / 2, y, `400 15px ${MONO}`, MU, 'center', 4);
-      return y + 92;
+      return y + 42;
     }
 
     /* ---- receipt actions ---- */
-    const hint = msg => { $('#rc-hint').textContent = msg; if (G()) gsap.from('#rc-hint', { opacity: 0, y: 8, duration: .5 }); };
-    function download() {
-      if (!receipt) return;
-      const a = document.createElement('a');
-      a.href = receiptUrl; a.download = receipt.file.name;
-      document.body.appendChild(a); a.click(); a.remove();
+    function receiptHint(text) {
+      const hint = $('#rc-hint');
+      hint.textContent = text;
+      hint.hidden = !text;
     }
-    async function send() {
+    function clearReceipt() {
       if (!receipt) return;
-      const coarse = matchMedia('(pointer: coarse)').matches;
-      // phones: native share sheet → Messenger
-      if (coarse && navigator.canShare && navigator.canShare({ files: [receipt.file] })) {
-        try {
-          await navigator.share({ files: [receipt.file], title: `Order ${receipt.o.no}`, text: `Hi Drift&Flip! Order ${receipt.o.no}` });
-          hint('Pick Messenger → Drift&Flip. Can’t find us? Tap “Open our chat”.');
-          return;
-        } catch (e) { if (e.name === 'AbortError') return; }
-      }
-      // desktop: copy the image, open the chat, paste
-      let copied = false;
-      try {
-        if (window.ClipboardItem && navigator.clipboard?.write) {
-          await navigator.clipboard.write([new ClipboardItem({ 'image/png': receipt.blob })]);
-          copied = true;
-        }
-      } catch (e) {}
-      if (!copied) download();
-      window.open(CONFIG.messenger || CONFIG.facebook, '_blank', 'noopener');
-      hint(copied ? 'Receipt copied — paste it in the chat (Ctrl+V) and send.' : 'Receipt downloaded — attach it in the chat.');
+      const { url } = receipt;
+      // Keep the URL available briefly for a download or image tab already opening.
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      receipt = null;
+      $('#rc-img').removeAttribute('src');
+      $('#rc-download').removeAttribute('href');
+      $('#rc-open').removeAttribute('href');
+      $('#rc-fallback').hidden = true;
+      $('#rc-text').value = '';
     }
-    $('#rc-send').addEventListener('click', send);
-    $('#rc-download').addEventListener('click', () => { download(); toast('Receipt saved'); });
+    function showReceipt(order, blob) {
+      clearReceipt();
+      const url = URL.createObjectURL(blob);
+      receipt = { order, url };
+      $('#rc-img').src = url;
+      $('#rc-open').href = url;
+      $('#rc-download').href = url;
+      $('#rc-download').download = `DriftAndFlip-${order.no}.png`;
+      $('#rc-reference').textContent = `${order.no} · Payment pending`;
+      $('#rc-preview').open = false;
+      receiptHint('');
+      setView('receipt');
+      $('#rc-title').focus({ preventScroll: true });
+    }
+    $('#rc-download').addEventListener('click', () => {
+      receiptHint('If your browser doesn’t save the file, open the PNG and save the image.');
+    });
     $('#rc-copy').addEventListener('click', async () => {
       if (!receipt) return;
-      try { await navigator.clipboard.writeText(orderText(receipt.o)); toast('Order copied as text'); }
-      catch (e) { toast('Couldn’t copy — use Download instead'); }
+      const current = receipt;
+      const text = orderText(current.order);
+      try {
+        await navigator.clipboard.writeText(text);
+        if (receipt === current) receiptHint('Order text copied. Paste it into Messenger.');
+      } catch {
+        if (receipt !== current) return;
+        const field = $('#rc-text');
+        $('#rc-fallback').hidden = false;
+        field.value = text;
+        field.focus();
+        field.select();
+      }
     });
-    $('#rc-back').addEventListener('click', () => setView('order'));
+    $('#rc-back').addEventListener('click', () => showOrder());
     $('#rc-chat').href = CONFIG.messenger || CONFIG.facebook;
 
     /* ---- wiring ---- */
@@ -2128,7 +2293,10 @@ const SAMPLE_PRODUCTS = [
     $('#bag-clear').addEventListener('click', () => {
       const prev = ids.slice();
       ids = []; changed();
-      toast('Order cleared', { label: 'Undo', run: () => { ids = prev; changed(); } });
+      toast('Order cleared', { label: 'Undo', run: () => {
+        ids = [...new Set([...ids, ...prev.filter(id => byId(id) && isAvail(byId(id)))])];
+        changed();
+      } });
     });
     // quick add from the grid
     $('#grid').addEventListener('click', e => {
@@ -2142,7 +2310,15 @@ const SAMPLE_PRODUCTS = [
       toast('Added to your order', { label: 'View', run: open });
     });
     // keep tabs in sync
-    addEventListener('storage', e => { if (e.key === K_BAG) { ids = store.get(K_BAG, []); updateUI(); subs.forEach(f => f()); } });
+    addEventListener('storage', e => {
+      if (e.key !== K_BAG) return;
+      const next = storedIds();
+      if (next.length === ids.length && next.every((id, i) => id === ids[i])) return;
+      ids = next;
+      updateUI();
+      subs.forEach(f => f());
+      if (dlg.open && currentView !== 'order') showOrder('Your bag changed in another tab. Review your order again.');
+    });
 
     updateUI();
     return { has, add, remove, open, close, sync, onChange: f => subs.push(f) };
@@ -2154,10 +2330,16 @@ const SAMPLE_PRODUCTS = [
   function initModal(lenisRef) {
     const dlg = $('#modal');
     const hasG = typeof gsap !== 'undefined';
-    let idx = -1, openedFromPage = false, closing = false;
+    let activeStyle = null, activeSize = null, openedFromPage = false, closing = false;
+    const selected = () => STYLES.get(activeStyle)?.variants.find(p => p.id === activeSize);
+    const displayed = () => selected() || STYLES.get(activeStyle);
 
     const SIZES = '(min-width:900px) 55vw, 100vw';
-    const fill = (p) => {
+    const fill = (style, selectedId) => {
+      activeStyle = style.key;
+      activeSize = style.variants.length === 1 ? style.variants[0].id : selectedId;
+      const chosen = selected();
+      const p = chosen || style;
       $('#m-media').innerHTML = art(p, SIZES);
       const n = (p.imgs || []).length;
       $('#m-thumbs').innerHTML = n > 1 ? p.imgs.map((im, i) =>
@@ -2167,23 +2349,36 @@ const SAMPLE_PRODUCTS = [
       $('#m-brand').innerHTML = esc(p.brand)
         + (p.status !== 'available' ? `<span class="m-sold mono">${p.status === 'sold' ? 'Sold' : 'Reserved'}</span>` : '')
         + (isNew(p) ? '<span class="m-sold m-new mono">New</span>' : '');
-      renderMeasure(p);
+      renderMeasure(chosen || {});
       setZoom(false);
-      $('#m-price').textContent = p.price != null ? money(p.price) : 'Sold out';
-      $('#m-size').textContent = p.size || '—';
-      $('#m-cond').textContent = p.cond || '—';
+      $('#m-price').textContent = chosen ? (chosen.price != null ? money(chosen.price) : 'Sold out') : stylePrice(style);
+      const hasSizes = style.variants.length > 1;
+      $('#m-size-picker').hidden = !hasSizes;
+      $('#m-size').parentElement.hidden = hasSizes;
+      $('#m-size').textContent = chosen?.size || '—';
+      $('#m-cond').textContent = chosen?.cond || '—';
       $('#m-cat').textContent = p.cat;
-      renderAdd(p);
+      if (hasSizes) {
+        const prompt = new Option('Select a size', '');
+        prompt.disabled = true;
+        const options = style.variants.map(variant => {
+          const status = variant.status === 'sold' ? ' · Sold' : variant.status === 'reserved' ? ' · Reserved' : '';
+          return new Option((variant.size || 'Size not listed') + status, variant.id);
+        });
+        $('#m-size-select').replaceChildren(prompt, ...options);
+        $('#m-size-select').value = chosen?.id || '';
+      }
+      renderAdd(chosen);
     };
 
     // "Add to order" button state
     const renderAdd = (p) => {
       const b = $('#m-add');
-      const on = order.has(p.id), avail = isAvail(p);
+      const on = p && order.has(p.id), avail = p && isAvail(p);
       b.disabled = !avail;
-      b.classList.toggle('btn-primary', avail && !on);
-      b.classList.toggle('btn-ghost', !avail || on);
-      b.innerHTML = p.status === 'sold' ? 'Sold out'
+      b.classList.toggle('btn-primary', Boolean(avail && !on));
+      b.classList.toggle('btn-ghost', Boolean(!avail || on));
+      b.innerHTML = !p ? 'Choose a size' : p.status === 'sold' ? 'Sold out'
         : p.status === 'reserved' ? 'Reserved'
         : on ? '<svg aria-hidden="true"><use href="#i-check"/></svg>Added · View'
         : '<svg aria-hidden="true"><use href="#i-plus"/></svg>Add to order';
@@ -2205,7 +2400,7 @@ const SAMPLE_PRODUCTS = [
       if (!b || b.dataset.unit === unit) return;
       unit = b.dataset.unit;
       try { localStorage.setItem('df.unit', unit); } catch (err) {}
-      if (PRODUCTS[idx]) renderMeasure(PRODUCTS[idx]);
+      renderMeasure(selected() || {});
       if (hasG && !RM) gsap.from('#m-measure-list dd', { yPercent: 60, opacity: 0, duration: .5, ease: 'expo.out', stagger: .04 });
     });
 
@@ -2239,9 +2434,10 @@ const SAMPLE_PRODUCTS = [
 
     // share: native share sheet on phones, copy link elsewhere
     $('#m-share').addEventListener('click', async () => {
-      const p = PRODUCTS[idx];
+      const p = displayed();
       if (!p) return;
-      const url = `${location.origin}${location.pathname}#item/${encodeURIComponent(p.id)}`;
+      const variant = STYLES.get(activeStyle)?.variants.length > 1 ? selected()?.id : null;
+      const url = `${location.origin}${location.pathname}${productHash(activeStyle, variant)}`;
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {
         try { await navigator.share({ title: `${p.brand} ${p.name} — Drift&Flip`, text: `${[p.brand, p.name].filter(Boolean).join(' ')} · ${p.price != null ? money(p.price) : 'Sold out'}`, url }); return; }
         catch (e) { if (e.name === 'AbortError') return; }
@@ -2249,9 +2445,9 @@ const SAMPLE_PRODUCTS = [
       try { await navigator.clipboard.writeText(url); toast('Link copied'); }
       catch (e) { toast('Couldn’t copy the link'); }
     });
-    order.onChange(() => { if (dlg.open && idx >= 0 && PRODUCTS[idx]) renderAdd(PRODUCTS[idx]); });
+    order.onChange(() => { if (dlg.open) renderAdd(selected()); });
     $('#m-add').addEventListener('click', () => {
-      const p = PRODUCTS[idx];
+      const p = selected();
       if (!p || !isAvail(p)) return;
       if (order.has(p.id)) { close(() => order.open()); return; }
       order.add(p.id);
@@ -2259,11 +2455,20 @@ const SAMPLE_PRODUCTS = [
       toast('Added to your order', { label: 'View', run: () => close(() => order.open()) });
     });
 
-    const open = (id) => {
-      const i = PRODUCTS.findIndex(p => p.id === id);
-      if (i < 0) return;
+    $('#m-size-select').addEventListener('change', e => {
+      const style = STYLES.get(activeStyle);
+      if (!style || !style.variants.some(size => size.id === e.target.value)) return;
+      history.replaceState(null, '', productHash(style.key, e.target.value));
+      fill(style, e.target.value);
+    });
+
+    const open = (key, sizeId) => {
+      const direct = STYLES.get(key);
+      const legacy = direct ? null : PRODUCTS.find(p => p.id === key);
+      const style = direct || (legacy && STYLES.get(styleKey(legacy)));
+      if (!style) return;
       const wasOpen = dlg.open;
-      idx = i; fill(PRODUCTS[i]);
+      fill(style, sizeId || legacy?.id);
       if (wasOpen) return;
       dlg.showModal();
       document.documentElement.classList.add('modal-open');
@@ -2295,31 +2500,37 @@ const SAMPLE_PRODUCTS = [
     };
 
     const step = (d) => {
-      idx = (idx + d + PRODUCTS.length) % PRODUCTS.length;
-      const p = PRODUCTS[idx];
-      history.replaceState(null, '', '#item/' + p.id);
+      const styles = [...STYLES.values()];
+      if (styles.length < 2) return;
+      const index = styles.findIndex(style => style.key === activeStyle);
+      const style = styles[(index + d + styles.length) % styles.length];
+      history.replaceState(null, '', productHash(style.key));
       if (hasG && !RM) {
         gsap.timeline()
           .to(['#m-media', '.m-info > *:not(.m-nav)'], { opacity: 0, x: -30 * d, duration: .25, ease: 'power2.in', stagger: .02 })
-          .add(() => fill(p))
+          .add(() => fill(style))
           .fromTo(['#m-media', '.m-info > *:not(.m-nav)'], { opacity: 0, x: 30 * d }, { opacity: 1, x: 0, duration: .6, ease: 'expo.out', stagger: .03 });
-      } else fill(p);
+      } else fill(style);
     };
 
     route = () => {
-      const m = location.hash.match(/^#item\/(.+)$/);
-      if (m) open(decodeURIComponent(m[1]));
+      const m = location.hash.match(/^#item\/([^/]+)(?:\/([^/]+))?$/);
+      if (m) {
+        try { open(decodeURIComponent(m[1]), m[2] ? decodeURIComponent(m[2]) : null); }
+        catch (error) { if (!(error instanceof URIError)) throw error; }
+      }
       else if (dlg.open) close();
     };
     addEventListener('hashchange', () => { if (location.hash.startsWith('#item/') && !dlg.open) openedFromPage = true; route(); });
 
     $('#m-thumbs').addEventListener('click', e => {
       const b = e.target.closest('.m-thumb');
-      if (!b || idx < 0) return;
+      const p = displayed();
+      if (!b || !p) return;
       const i = +b.dataset.i;
       $$('.m-thumb').forEach(t => t.setAttribute('aria-pressed', String(t === b)));
       setZoom(false);
-      const swap = () => { $('#m-media').innerHTML = photo(PRODUCTS[idx], i, SIZES); };
+      const swap = () => { $('#m-media').innerHTML = photo(p, i, SIZES); };
       if (hasG && !RM) gsap.timeline()
         .to('#m-media > *', { opacity: 0, duration: .2 })
         .add(swap)
@@ -2332,6 +2543,7 @@ const SAMPLE_PRODUCTS = [
     dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
     dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
     dlg.addEventListener('keydown', e => {
+      if (e.target === $('#m-size-select')) return;
       if (e.key === 'ArrowRight') step(1);
       if (e.key === 'ArrowLeft') step(-1);
     });

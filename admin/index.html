@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#101010">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; connect-src https://wgaedzjusivntyzsrfpf.supabase.co; img-src 'self' blob: data: https://wgaedzjusivntyzsrfpf.supabase.co; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Manage products · Drift &amp; Flip</title>
+  <link rel="icon" href="../assets/logo/favicon.png">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"
+    integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5"
+    crossorigin="anonymous"></script>
+  <script type="module" src="/admin/admin.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../">Drift &amp; Flip</a>
+    <div class="header-actions">
+      <a class="quiet" href="../#shop">View rack ↗</a>
+      <button id="sign-out" class="quiet" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+  <main>
+    <p id="app-status" role="status">Loading the dashboard…</p>
+    <section id="auth-panel" class="auth-panel" aria-labelledby="auth-title" hidden>
+      <h1 id="auth-title" tabindex="-1">Owner sign-in</h1>
+      <form id="login-form" method="post">
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <div class="password-field">
+          <label for="owner-password">Password</label>
+          <div class="password-entry">
+            <input id="owner-password" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+            <button id="toggle-password" type="button" aria-controls="owner-password">Show password</button>
+          </div>
+        </div>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+      <button id="auth-retry" type="button" hidden>Try again</button>
+      <p id="auth-message" class="feedback" role="status"></p>
+    </section>
+    <section id="products-panel" aria-labelledby="products-title" hidden>
+      <div class="section-head">
+        <h1 id="products-title" tabindex="-1">Products</h1>
+        <button id="new-product" class="primary" type="button">Add product</button>
+      </div>
+      <p id="list-message" class="feedback" role="status"></p>
+      <button id="list-retry" type="button" hidden>Reload products</button>
+      <ul id="product-list" class="product-list"></ul>
+    </section>
+    <section id="editor-panel" aria-labelledby="editor-title" hidden>
+      <button id="back-to-products" class="quiet back" type="button">← Products</button>
+      <h1 id="editor-title" tabindex="-1">Add product</h1>
+      <form id="product-form">
+        <fieldset id="editor-fields">
+          <section class="form-section" aria-labelledby="photos-title">
+            <h2 id="photos-title">Photos</h2>
+            <p class="muted" id="photo-help">Choose JPG, PNG, or WebP photos. The first photo is the cover.</p>
+            <input id="photo-input" type="file" multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-label="Choose product photos" aria-describedby="photo-help">
+            <p id="photo-message" class="feedback" role="status"></p>
+            <ol id="photo-list" class="photo-list"></ol>
+          </section>
+          <section class="form-section" aria-labelledby="details-title">
+            <h2 id="details-title">Product details</h2>
+            <div class="field-grid">
+              <label>Name<input name="name" required></label>
+              <label>Brand<input name="brand" required></label>
+              <label>Category
+                <select name="category" required>
+                  <option value="">Choose a category</option>
+                  <option value="shirts">Shirts</option>
+                  <option value="shorts">Shorts</option>
+                  <option value="hats">Hats</option>
+                </select>
+              </label>
+              <label class="full-width">Description and flaws<textarea name="description" rows="3"></textarea></label>
+            </div>
+          </section>
+          <section class="form-section" aria-labelledby="sizes-title">
+            <h2 id="sizes-title">Sizes</h2>
+            <p class="muted">Set the price, condition, and availability for each size.</p>
+            <div id="size-list"></div>
+            <button id="add-size" type="button">Add size</button>
+          </section>
+        </fieldset>
+        <p id="editor-message" class="feedback" role="status" tabindex="-1"></p>
+        <div class="editor-actions">
+          <button id="publish-product" class="primary" type="submit" name="action" value="publish">Publish product</button>
+          <button id="save-draft" type="submit" name="action" value="draft">Save draft</button>
+          <button id="unpublish-product" type="submit" name="action" value="draft" hidden>Move to drafts</button>
+          <a id="live-product" class="quiet" href="../" target="_blank" rel="noopener" hidden>View listing ↗</a>
+        </div>
+      </form>
+    </section>
+  </main>
+  <template id="product-row">
+    <li class="product-row">
+      <span class="product-text"><strong></strong><small></small></span>
+      <div class="row-actions">
+        <select>
+          <option value="available">Available</option>
+          <option value="reserved">Reserved</option>
+          <option value="sold">Sold</option>
+        </select>
+        <button type="button">Edit</button>
+      </div>
+    </li>
+  </template>
+  <template id="size-row">
+    <fieldset class="size-row">
+      <legend></legend>
+      <div class="field-grid">
+        <label>Size<input name="size" placeholder="e.g. L, 32, OS"></label>
+        <label>Status
+          <select name="status">
+            <option value="available">Available</option>
+            <option value="reserved">Reserved</option>
+            <option value="sold">Sold</option>
+          </select>
+        </label>
+        <label>Price (₱)<input name="price" type="number" min="0.01" max="99999999.99" step="0.01" inputmode="decimal"></label>
+        <label>Condition
+          <select name="condition">
+            <option value="">Choose a condition</option>
+            <option value="DS">DS · Brand new</option>
+            <option value="10/10">10/10</option>
+            <option value="9/10">9/10</option>
+            <option value="8/10">8/10</option>
+            <option value="7/10">7/10</option>
+            <option value="6/10">6/10 or lower</option>
+          </select>
+        </label>
+      </div>
+      <div class="size-measurements" hidden>
+        <p class="muted">Measurements (cm, laid flat)</p>
+        <div class="field-grid">
+          <label data-categories="shirts">Pit to pit<input name="chest_cm" type="number" min="0.01" max="200" step="0.01" inputmode="decimal"></label>
+          <label data-categories="shirts shorts">Length<input name="length_cm" type="number" min="0.01" max="200" step="0.01" inputmode="decimal"></label>
+          <label data-categories="shorts">Waist (flat)<input name="waist_cm" type="number" min="0.01" max="200" step="0.01" inputmode="decimal"></label>
+          <label data-categories="shorts">Inseam<input name="inseam_cm" type="number" min="0.01" max="200" step="0.01" inputmode="decimal"></label>
+        </div>
+      </div>
+      <button type="button" class="remove-size">Remove size</button>
+    </fieldset>
+  </template>
+  <template id="photo-row">
+    <li class="photo-row">
+      <div class="preview"><img width="150" height="150" alt=""><span>Preview unavailable</span></div>
+      <div class="photo-info"></div>
+      <div class="photo-actions">
+        <button type="button" data-action="earlier">↑ Earlier</button>
+        <button type="button" data-action="later">↓ Later</button>
+        <button type="button" data-action="remove">Remove</button>
+      </div>
+    </li>
+  </template>
+  <noscript>The product dashboard needs JavaScript enabled.</noscript>
+</body>
+</html>

@@ -1,0 +1,494 @@
+import { PHOTO_BUCKET, PHOTO_URL_SECONDS, PRODUCT_FIELDS, SUPABASE_KEY, SUPABASE_URL } from '../catalog.js';
+import { initOwnerAuth } from './auth.js';
+
+const $ = selector => document.querySelector(selector);
+const form = $('#product-form');
+const fields = form.elements;
+const list = $('#product-list');
+const photoList = $('#photo-list');
+const sizeList = $('#size-list');
+const listPanel = $('#products-panel');
+const editorPanel = $('#editor-panel');
+const statuses = { available: 'Available', reserved: 'Reserved', sold: 'Sold' };
+const fieldsToRead = PRODUCT_FIELDS + ',revision';
+const photoTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const currency = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
+const pageSize = 100;
+let client, bucket;
+let authenticated = false;
+let editor = null;
+
+function message(selector, text, error = false) {
+  const element = $(selector);
+  element.textContent = text;
+  element.dataset.error = String(error);
+}
+
+function assignBusy(panel, busy) {
+  panel.setAttribute('aria-busy', String(busy));
+  $('#sign-out').disabled = busy;
+  if (panel === listPanel) {
+    for (const control of panel.querySelectorAll('button, select')) control.disabled = busy;
+  } else {
+    $('#editor-fields').disabled = busy;
+    for (const button of panel.querySelectorAll('.editor-actions button, #back-to-products')) button.disabled = busy;
+  }
+}
+
+function renderList(products) {
+  const groups = new Map();
+  for (const product of products) {
+    const key = product.style_id || product.id;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(product);
+  }
+  list.replaceChildren(...[...groups.values()].map(sizes => {
+    sizes.sort((a, b) => a.size_position - b.size_position);
+    const product = sizes[0];
+    const row = $('#product-row').content.firstElementChild.cloneNode(true);
+    row.querySelector('strong').textContent = product.name;
+    const details = sizes.length > 1
+      ? [product.brand, sizes.map(size => `${size.size} (${statuses[size.status]})`).join(', ')]
+      : [product.brand, product.size, product.price == null ? '' : currency.format(product.price)];
+    if (!sizes.some(size => size.published_at)) details.unshift('Draft');
+    row.querySelector('small').textContent = details.filter(Boolean).join(' · ');
+    const status = row.querySelector('select');
+    status.value = product.status;
+    status.hidden = sizes.length > 1 || !product.published_at;
+    status.setAttribute('aria-label', `Status for ${product.name}`);
+    status.addEventListener('change', () => changeStatus(product, status.value));
+    const edit = row.querySelector('button');
+    edit.setAttribute('aria-label', `Edit ${product.name}`);
+    edit.addEventListener('click', () => openEditor(sizes));
+    return row;
+  }));
+}
+
+async function showProducts(notice = '', noticeIsError = false, focus = false) {
+  if (!authenticated) return;
+  editorPanel.hidden = true;
+  listPanel.hidden = false;
+  if (focus) $('#products-title').focus();
+  assignBusy(listPanel, true);
+  list.replaceChildren();
+  $('#list-retry').hidden = true;
+  message('#list-message', 'Loading products…');
+  try {
+    const products = [];
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error } = await client.from('products').select(fieldsToRead)
+        .order('created_at', { ascending: false }).order('id').range(offset, offset + pageSize - 1);
+      if (error) throw error;
+      products.push(...data);
+      if (data.length < pageSize) break;
+    }
+    if (!authenticated) return;
+    renderList(products);
+    message('#list-message', notice || (products.length ? '' : 'No products yet. Add your first piece.'), noticeIsError);
+  } catch {
+    if (!authenticated) return;
+    $('#list-retry').hidden = false;
+    message('#list-message', [notice, 'Couldn’t load products. Reload to try again.'].filter(Boolean).join(' '), true);
+  } finally {
+    assignBusy(listPanel, false);
+  }
+}
+
+function releaseEditor() {
+  if (!editor) return;
+  for (const photo of editor.photos) {
+    if (photo.file) URL.revokeObjectURL(photo.url);
+  }
+  editor = null;
+  photoList.replaceChildren();
+  sizeList.replaceChildren();
+  form.reset();
+}
+
+function setMeasurements() {
+  const category = fields.category.value;
+  for (const section of sizeList.querySelectorAll('.size-measurements')) {
+    section.hidden = !category || category === 'hats';
+  }
+  for (const label of sizeList.querySelectorAll('[data-categories]')) {
+    const applicable = label.dataset.categories.split(' ').includes(category);
+    label.hidden = !applicable;
+    label.querySelector('input').disabled = !applicable;
+  }
+}
+
+function labelSizes() {
+  [...sizeList.children].forEach((row, i) => {
+    const input = row.elements.namedItem('size');
+    row.querySelector('legend').textContent = input.value.trim() || `Size ${i + 1}`;
+    const remove = row.querySelector('.remove-size');
+    remove.hidden = sizeList.children.length === 1 || Boolean(row.dataset.revision);
+    remove.setAttribute('aria-label', `Remove size ${i + 1}`);
+  });
+}
+
+function addSize(product = null, id = product?.id || crypto.randomUUID()) {
+  const row = $('#size-row').content.firstElementChild.cloneNode(true);
+  row.dataset.id = id;
+  row.dataset.revision = product?.revision ?? '';
+  if (product) {
+    for (const control of row.elements) {
+      if (control.name) control.value = product[control.name] ?? '';
+    }
+  }
+  row.elements.namedItem('size').addEventListener('input', labelSizes);
+  row.querySelector('.remove-size').addEventListener('click', () => {
+    row.remove();
+    editor.dirty = true;
+    labelSizes();
+    $('#add-size').focus();
+  });
+  sizeList.append(row);
+  labelSizes();
+  setMeasurements();
+  return row;
+}
+
+function renderPhotos(focusIndex, action) {
+  photoList.replaceChildren(...editor.photos.map((photo, i, photos) => {
+    const row = $('#photo-row').content.firstElementChild.cloneNode(true);
+    row.dataset.index = i;
+    const img = row.querySelector('img');
+    img.hidden = !photo.url;
+    if (photo.url) img.src = photo.url;
+    img.addEventListener('error', () => { img.hidden = true; });
+    const label = i === 0 ? 'Cover photo' : `Photo ${i + 1}`;
+    row.querySelector('.photo-info').textContent = label;
+    for (const button of row.querySelectorAll('button')) {
+      button.setAttribute('aria-label', `${button.textContent} · ${label}`);
+    }
+    row.querySelector('[data-action="earlier"]').disabled = i === 0;
+    row.querySelector('[data-action="later"]').disabled = i === photos.length - 1;
+    return row;
+  }));
+  if (focusIndex == null) return;
+  const row = photoList.children[focusIndex];
+  const preferred = row && row.querySelector(`[data-action="${action}"]:enabled`);
+  (preferred || row?.querySelector('button:enabled') || $('#photo-input')).focus();
+}
+
+async function openEditor(sizes = []) {
+  releaseEditor();
+  const product = sizes[0];
+  const active = {
+    sizes, id: product?.style_id || product?.id || crypto.randomUUID(),
+    photos: (product?.photo_paths || []).map(path => ({ path })),
+    staged: new Set(), published: sizes.some(size => size.published_at),
+    dirty: false, busy: false,
+  };
+  editor = active;
+  if (product) {
+    for (const name of ['name', 'brand', 'category', 'description']) fields[name].value = product[name] ?? '';
+  }
+  if (product) sizes.forEach(size => addSize(size));
+  else addSize(null, active.id);
+  $('#editor-title').textContent = product ? 'Edit product' : 'Add product';
+  $('#publish-product').textContent = active.published ? 'Save changes' : 'Publish product';
+  $('#save-draft').hidden = active.published;
+  $('#unpublish-product').hidden = !active.published;
+  const live = $('#live-product');
+  live.hidden = !active.published;
+  if (active.published) live.href = `../#item/${encodeURIComponent(active.id)}`;
+  message('#editor-message', '');
+  message('#photo-message', '');
+  setMeasurements();
+  renderPhotos();
+  listPanel.hidden = true;
+  editorPanel.hidden = false;
+  $('#editor-title').focus();
+
+  if (!active.photos.length) return;
+  try {
+    const { data, error } = await bucket.createSignedUrls(product.photo_paths, PHOTO_URL_SECONDS);
+    if (error) throw error;
+    if (editor !== active) return;
+    const urls = new Map(data.map(photo => [photo.path, photo.signedUrl]));
+    for (const photo of active.photos) {
+      if (!photo.file) photo.url = urls.get(photo.path);
+    }
+    if (photoList.contains(document.activeElement)) {
+      // Keep keyboard focus stable if the owner starts reordering while previews are loading.
+      const button = document.activeElement;
+      renderPhotos(Number(button.closest('li').dataset.index), button.dataset.action);
+    } else renderPhotos();
+  } catch {
+    if (editor === active) message('#editor-message', 'Some photo previews couldn’t load. Reopen the product to retry.', true);
+  }
+}
+
+function addPhotos() {
+  const input = $('#photo-input');
+  let unsupported = false;
+  for (const file of input.files) {
+    if (!photoTypes.has(file.type) && (file.type || !/\.(jpe?g|png|webp)$/i.test(file.name))) {
+      unsupported = true;
+      continue;
+    }
+    editor.photos.push({ key: crypto.randomUUID(), file, url: URL.createObjectURL(file) });
+    editor.dirty = true;
+  }
+  input.value = '';
+  message('#photo-message', unsupported ? 'Some photos were skipped. Choose JPG, PNG, or WebP.' : '', unsupported);
+  renderPhotos();
+}
+
+function changePhoto(event) {
+  const button = event.target.closest('button[data-action]');
+  if (!button || !editor || editor.busy) return;
+  const { action } = button.dataset;
+  const index = Number(button.closest('li').dataset.index);
+  const [photo] = editor.photos.splice(index, 1);
+  let next = Math.min(index, editor.photos.length - 1);
+  if (action === 'remove') {
+    if (photo.file) URL.revokeObjectURL(photo.url);
+  } else {
+    next = index + (action === 'earlier' ? -1 : 1);
+    editor.photos.splice(next, 0, photo);
+  }
+  editor.dirty = true;
+  renderPhotos(next, action);
+}
+
+async function compressPhoto(photo) {
+  const source = new Image();
+  source.src = photo.url;
+  try {
+    await source.decode();
+  } catch {
+    throw new Error(`Couldn’t read “${photo.file.name}”. Remove that photo or export it as a JPG and try again.`);
+  }
+  const scale = Math.min(1, 1600 / Math.max(source.naturalWidth, source.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(source.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(source.naturalHeight * scale));
+  canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+  const image = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.84));
+  if (!image || image.size > 5 * 1024 * 1024) {
+    throw new Error(`“${photo.file.name}” is too large after compression. Try a smaller image.`);
+  }
+  return image;
+}
+
+async function uploadPhotos(active) {
+  for (const [i, photo] of active.photos.entries()) {
+    if (!photo.file || photo.uploaded) continue;
+    message('#editor-message', `Uploading photo ${i + 1} of ${active.photos.length}…`);
+    const image = await compressPhoto(photo);
+    photo.path ||= `${active.id}/${photo.key}.${image.type === 'image/webp' ? 'webp' : 'png'}`;
+    active.staged.add(photo.path);
+    const { error } = await bucket.upload(photo.path, image, {
+      contentType: image.type, cacheControl: '3600', upsert: true,
+    });
+    if (error) throw new Error(`Couldn’t upload “${photo.file.name}”. Your form is still here. Try saving again.`);
+    photo.uploaded = true;
+  }
+}
+
+function readSizes() {
+  return [...sizeList.children].map(row => {
+    const inputs = row.elements;
+    const number = name => inputs[name].disabled || !inputs[name].value ? null : inputs[name].valueAsNumber;
+    return {
+      id: row.dataset.id,
+      revision: row.dataset.revision || null,
+      size: inputs.size.value.trim() || null,
+      status: inputs.status.value,
+      price: number('price'),
+      condition: inputs.condition.value || null,
+      chest_cm: number('chest_cm'),
+      length_cm: number('length_cm'),
+      waist_cm: number('waist_cm'),
+      inseam_cm: number('inseam_cm'),
+    };
+  });
+}
+
+const hasListingDetails = product => product.price != null && product.size && product.condition;
+
+const styleRows = id => client.from('products').select(fieldsToRead)
+  .or(`style_id.eq.${id},and(style_id.is.null,id.eq.${id})`).order('size_position');
+
+async function saveSizes(id, details, sizes, publish) {
+  const result = await client.rpc('save_product_sizes', {
+    p_style_id: id, p_details: details, p_sizes: sizes, p_publish: publish,
+  });
+  if (!result.error && result.data?.length === sizes.length) return result.data;
+
+  // If the response was lost, confirm the intended write before trying it again.
+  const current = await styleRows(id);
+  const matches = (row, expected) => Object.entries(expected)
+    .every(([key, value]) => JSON.stringify(row[key]) === JSON.stringify(value));
+  if (current.data?.length === sizes.length && sizes.every(({ revision, ...size }, position) => {
+    const row = current.data[position];
+    return Boolean(row.published_at) === publish && matches(row, details) && matches(row, size);
+  })) return current.data;
+
+  if (result.error?.code === '40001') {
+    throw new Error('This product changed in another window. Copy any unsaved details and reopen it before saving.');
+  }
+  if (result.error?.code === '23505') throw new Error('Use a different label for each size, or reopen the product to see the latest sizes.');
+  throw new Error('Couldn’t save the product. Try again.');
+}
+
+async function changeStatus(product, status) {
+  if (product.status === status) return;
+  if (status !== 'sold' && !hasListingDetails(product)) {
+    openEditor([product]);
+    sizeList.firstElementChild.elements.status.value = status;
+    editor.dirty = true;
+    message('#editor-message', 'Enter a price, size, and condition before changing this status.', true);
+    return;
+  }
+  assignBusy(listPanel, true);
+  message('#list-message', 'Updating status…');
+  let notice = `Status changed to ${statuses[status]}.`;
+  let failed = false;
+  try {
+    const { data, error } = await client.from('products').update({ status })
+      .eq('id', product.id).eq('revision', product.revision).select('id').maybeSingle();
+    if (error || !data) {
+      const current = await client.from('products').select('status').eq('id', product.id).maybeSingle();
+      if (current.data?.status !== status) throw new Error('Couldn’t update this size. Check its current status and try again.');
+    }
+  } catch (error) {
+    notice = error.message;
+    failed = true;
+  }
+  await showProducts(notice, failed, true);
+}
+
+async function removeUnusedPhotos(paths, kept, productId) {
+  const unused = [...new Set(paths)].filter(path => path.startsWith(productId + '/') && !kept.includes(path));
+  if (!unused.length) return true;
+  const { error } = await bucket.remove(unused);
+  return !error;
+}
+
+async function saveProduct(event) {
+  event.preventDefault();
+  const active = editor;
+  if (!active || active.busy) return;
+  const publish = event.submitter?.value !== 'draft';
+  const sizes = readSizes();
+  const details = {
+    name: fields.name.value.trim(), brand: fields.brand.value.trim(), category: fields.category.value,
+    description: fields.description.value.trim() || null,
+  };
+  const sizeLabels = sizes.map(size => size.size?.toLowerCase()).filter(Boolean);
+  let error = '';
+  if (!details.name || !details.brand) error = 'Enter a product name and brand.';
+  else if (sizes.length > 1 && sizeLabels.length !== sizes.length) error = 'Enter a label for each size.';
+  else if (new Set(sizeLabels).size !== sizeLabels.length) error = 'Use a different label for each size.';
+  else if (publish && !active.photos.length) error = 'Add at least one photo before publishing.';
+  else if (publish && sizes.some(size => size.status !== 'sold' && !hasListingDetails(size))) {
+    error = 'Enter a price, size, and condition for each available or reserved piece.';
+  }
+  if (error) {
+    message('#editor-message', error, true);
+    $('#editor-message').focus();
+    return;
+  }
+
+  active.busy = true;
+  assignBusy(editorPanel, true);
+  try {
+    await uploadPhotos(active);
+    if (editor !== active) return;
+    message('#editor-message', 'Saving product…');
+    details.photo_paths = active.photos.map(photo => photo.path);
+    const saved = await saveSizes(active.id, details, sizes, publish);
+    if (editor !== active) return;
+    const unusedCandidates = [...active.sizes.flatMap(size => size.photo_paths), ...active.staged];
+    const cleaned = await removeUnusedPhotos(unusedCandidates, saved[0].photo_paths, active.id).catch(() => false);
+    if (editor !== active) return;
+    releaseEditor();
+    const notice = publish ? (active.published ? 'Product updated.' : 'Product published.') : 'Draft saved.';
+    await showProducts(cleaned ? notice : `${notice} Some unused photos couldn’t be cleaned up.`, !cleaned, true);
+  } catch (failure) {
+    if (editor === active) {
+      message('#editor-message', failure.message, true);
+      $('#editor-message').focus();
+    }
+  } finally {
+    active.busy = false;
+    assignBusy(editorPanel, false);
+  }
+}
+
+async function discardEditor() {
+  const active = editor;
+  if (!active) return true;
+  if (active.busy || (active.dirty && !confirm('Discard your unsaved changes?'))) return false;
+  assignBusy(editorPanel, true);
+  if (active.staged.size) {
+    // A timed-out save might have committed. Keep any photos the server still references.
+    try {
+      const { data, error } = await styleRows(active.id);
+      if (!error) await removeUnusedPhotos(active.staged, data.flatMap(size => size.photo_paths), active.id);
+    } catch { /* Leave staged files in place if their use cannot be confirmed. */ }
+  }
+  if (editor !== active) return false;
+  releaseEditor();
+  assignBusy(editorPanel, false);
+  return true;
+}
+
+function start() {
+  if (!window.supabase?.createClient || !window.crypto?.randomUUID) {
+    $('#app-status').textContent = 'The dashboard couldn’t start. Open it over HTTPS or localhost and reload.';
+    return;
+  }
+  client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { storageKey: 'df.owner.auth', detectSessionInUrl: false },
+    global: { fetch: (input, options) => fetch(input, {
+      ...options, signal: options?.signal || AbortSignal.timeout(45000),
+    }) },
+  });
+  bucket = client.storage.from(PHOTO_BUCKET);
+  initOwnerAuth(client, {
+    async beforeSignOut() {
+      if (!await discardEditor()) return false;
+      editorPanel.hidden = true;
+      listPanel.hidden = false;
+      return true;
+    },
+    onSignedIn() {
+      authenticated = true;
+      showProducts();
+    },
+    onSignedOut() {
+      authenticated = false;
+      releaseEditor();
+      list.replaceChildren();
+      listPanel.hidden = true;
+      editorPanel.hidden = true;
+    },
+  });
+}
+
+$('#new-product').addEventListener('click', () => openEditor());
+$('#list-retry').addEventListener('click', () => showProducts());
+$('#back-to-products').addEventListener('click', async () => {
+  if (await discardEditor()) await showProducts('', false, true);
+});
+$('#photo-input').addEventListener('change', addPhotos);
+$('#add-size').addEventListener('click', () => {
+  const row = addSize();
+  editor.dirty = true;
+  row.elements.namedItem('size').focus();
+});
+photoList.addEventListener('click', changePhoto);
+fields.category.addEventListener('change', setMeasurements);
+form.addEventListener('input', () => { if (editor) editor.dirty = true; });
+form.addEventListener('submit', saveProduct);
+window.addEventListener('beforeunload', event => {
+  if (editor?.dirty) event.preventDefault();
+});
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+else start();
