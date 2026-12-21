@@ -133,7 +133,7 @@ function releaseEditor() {
 function setMeasurements() {
   const category = fields.category.value;
   for (const section of sizeList.querySelectorAll('.size-measurements')) {
-    section.hidden = !category || category === 'hats';
+    section.hidden = !['shirts', 'shorts'].includes(category);
   }
   for (const label of sizeList.querySelectorAll('[data-categories]')) {
     const applicable = label.dataset.categories.split(' ').includes(category);

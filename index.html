@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drift &amp; Flip</title>
-<meta name="description" content="Chrome Hearts, Stüssy & more. Shirts. Shorts. Hats.">
+<meta name="description" content="Chrome Hearts, Stüssy & more. Shirts. Shorts. Hats. Earrings.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/logo/favicon.png">
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
@@ -634,7 +634,7 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
       <p class="hero-tag mono"><i aria-hidden="true"></i><span>Modern Clothing · Est. 2025</span><i aria-hidden="true"></i></p>
     </div>
     <span class="hero-side l mono">Chrome Hearts — Stüssy</span>
-    <span class="hero-side r mono">Shirts — Shorts — Hats</span>
+    <span class="hero-side r mono">Shirts — Shorts — Hats — Earrings</span>
     </section>
 
   <!-- SHOP -->
@@ -914,13 +914,16 @@ const CONFIG = {
     { key:'shirts', label:'Shirts' },
     { key:'shorts', label:'Shorts' },
     { key:'hats',   label:'Hats' },
+    { key:'earrings', label:'Earrings' },
   ];
   const money = n => CONFIG.currency + Number(n).toLocaleString('en-US');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pad = (n, l = 2) => String(n).padStart(l, '0');
 
   /* ---------- placeholder garment art ---------- */
+  const condLabel = c => (c === 'DS' ? 'Brand new' : c || '');   // stored as DS (deadstock)
   const SHAPES = {
+    earrings: { body:`<circle class="s" cx="62" cy="62" r="20"/><circle class="s" cx="138" cy="62" r="20"/><path class="s" d="M62 82V104M138 82V104"/><use class="mk" href="#i-cross" x="38" y="102" width="48" height="58"/>`, mark:[138, 130, 48] },
     shirts: { body:`<path class="g" d="M72 34Q100 52 128 34L164 50 184 90 158 102 150 88V194H50V88L42 102 16 90 36 50Z"/><path class="s" d="M72 34Q100 52 128 34M50 88 42 102M150 88l8 14"/><path class="s" d="M88 36q12 8 24 0" opacity=".5"/>`, mark:[100, 94, 30] },
     shorts: { body:`<path class="g" d="M46 44H154L168 170 114 178 100 100 86 178 32 170Z"/><path class="s" d="M46 58H154M100 58V100M58 58q4 22-6 34M142 58q-4 22 6 34"/>`, mark:[134, 140, 22] },
     hats:   { body:`<path class="g" d="M40 132C40 70 74 52 106 52S170 74 170 132Z"/><path class="g" d="M36 130C92 120 150 122 194 144 186 160 160 160 132 152 100 144 64 142 36 146Z"/><path class="s" d="M106 52Q96 90 98 130M106 52q16 36 20 76M74 66q-10 30-10 64"/><circle cx="106" cy="52" r="3" fill="url(#g-chrome-b)"/>`, mark:[104, 100, 26] },
@@ -1011,7 +1014,7 @@ const CONFIG = {
     if (view.cat !== 'all' && p.cat !== view.cat) return false;
     if (view.brand !== 'all' && p.brand !== view.brand) return false;
     if (!view.q) return true;
-    const sizes = p.variants.map(variant => `${variant.size || ''} ${variant.cond || ''}`).join(' ');
+    const sizes = p.variants.map(variant => `${variant.size || ''} ${condLabel(variant.cond)}`).join(' ');
     const hay = `${p.brand} ${p.name} ${p.cat} size ${sizes}`.toLowerCase();
     return view.q.split(/\s+/).every(t => hay.includes(t));
   };
@@ -1807,7 +1810,7 @@ const CONFIG = {
           <div class="bag-mid">
             <span class="bag-meta mono">${pad(i + 1)} · ${esc(p.brand)}</span>
             <h3>${esc(p.name)}</h3>
-            <span class="bag-meta mono">Size ${esc(p.size)}${p.cond ? ' · ' + esc(p.cond) : ''}</span>
+            <span class="bag-meta mono">Size ${esc(p.size)}${p.cond ? ' · ' + esc(condLabel(p.cond)) : ''}</span>
           </div>
           <div class="bag-right">
             <span class="price">${money(p.price)}</span>
@@ -2189,7 +2192,7 @@ const CONFIG = {
         txt(money(it.price), R, y, `700 28px ${MONO}`, IV, 'right');
         nl.forEach((l, j) => txt(l, NX, y + j * 34, `800 28px ${WIDE}`, IV, 'left', 0, NW));
         y += (nl.length - 1) * 34 + 32;
-        txt(`SIZE ${it.size}${it.cond ? ' · ' + it.cond : ''} · #${it.code}`, NX, y, `400 17px ${MONO}`, MU, 'left', 2, NW);
+        txt(`SIZE ${it.size}${it.cond ? ' · ' + condLabel(it.cond).toUpperCase() : ''} · #${it.code}`, NX, y, `400 17px ${MONO}`, MU, 'left', 2, NW);
         y += 48;
       });
       rule(y); y += 56;
@@ -2356,7 +2359,7 @@ const CONFIG = {
       $('#m-size-picker').hidden = !hasSizes;
       $('#m-size').parentElement.hidden = hasSizes;
       $('#m-size').textContent = chosen?.size || '—';
-      $('#m-cond').textContent = chosen?.cond || '—';
+      $('#m-cond').textContent = condLabel(chosen?.cond) || '—';
       $('#m-cat').textContent = p.cat;
       if (hasSizes) {
         const prompt = new Option('Select a size', '');
