@@ -1,6 +1,6 @@
 // App shell for the owner app. Network first, so updates arrive straight away;
 // the saved copy is only used offline. Product data and photos are never stored.
-const CACHE = 'df-admin-v1';
+const CACHE = 'df-admin-v2';
 const SHELL = [
   '/admin/', '/admin/admin.css', '/admin/admin.js', '/admin/auth.js', '/admin/app.js', '/catalog.js',
   '/admin/manifest.webmanifest', '/admin/icons/icon-192.png', '/assets/logo/favicon.png',

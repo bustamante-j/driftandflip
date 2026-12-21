@@ -57,11 +57,36 @@ function renderList(products) {
     status.hidden = sizes.length > 1 || !product.published_at;
     status.setAttribute('aria-label', `Status for ${product.name}`);
     status.addEventListener('change', () => changeStatus(product, status.value));
-    const edit = row.querySelector('button');
+    const edit = row.querySelector('[data-action="edit"]');
     edit.setAttribute('aria-label', `Edit ${product.name}`);
     edit.addEventListener('click', () => openEditor(sizes));
+    const remove = row.querySelector('[data-action="delete"]');
+    remove.setAttribute('aria-label', `Delete ${product.name}`);
+    remove.addEventListener('click', () => deleteProduct(sizes));
+    row.dataset.cover = product.photo_paths[0] || '';
     return row;
   }));
+  loadCovers([...list.children].filter(row => row.dataset.cover));
+}
+
+// Covers arrive after the list, so slow photos never hold it up.
+async function loadCovers(rows) {
+  for (let i = 0; i < rows.length; i += pageSize) {
+    const batch = rows.slice(i, i + pageSize);
+    try {
+      const { data, error } = await bucket.createSignedUrls(batch.map(row => row.dataset.cover), PHOTO_URL_SECONDS);
+      if (error) throw error;
+      const urls = new Map(data.map(photo => [photo.path, photo.signedUrl]));
+      for (const row of batch) {
+        const url = urls.get(row.dataset.cover);
+        if (!url) continue;
+        const img = row.querySelector('.product-thumb img');
+        img.addEventListener('error', () => { img.hidden = true; });
+        img.src = url;
+        img.hidden = false;
+      }
+    } catch { /* The placeholder stays in place. */ }
+  }
 }
 
 async function showProducts(notice = '', noticeIsError = false, focus = false) {
@@ -193,6 +218,7 @@ async function openEditor(sizes = []) {
   $('#unpublish-product').hidden = !active.published;
   const live = $('#live-product');
   live.hidden = !active.published;
+  $('#delete-product').hidden = !product;
   if (active.published) live.href = `../#item/${encodeURIComponent(active.id)}`;
   message('#editor-message', '');
   message('#photo-message', '');
@@ -369,6 +395,50 @@ async function removeUnusedPhotos(paths, kept, productId) {
   return !error;
 }
 
+function confirmDelete(sizes) {
+  const dialog = $('#delete-dialog');
+  const extra = sizes.length > 1 ? `, all ${sizes.length} sizes` : '';
+  $('#delete-text').textContent = `“${sizes[0].name}”${extra} and its photos will be removed for good. This can’t be undone.`;
+  dialog.returnValue = '';
+  dialog.showModal();
+  $('#delete-cancel').focus();
+  return new Promise(resolve => {
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'delete'), { once: true });
+  });
+}
+
+async function deleteProduct(sizes) {
+  const active = editor;
+  if (active?.busy || !await confirmDelete(sizes) || editor !== active || !authenticated) return;
+  const { name } = sizes[0];
+  const id = sizes[0].style_id || sizes[0].id;
+  const panel = active ? editorPanel : listPanel;
+  const target = active ? '#editor-message' : '#list-message';
+  if (active) active.busy = true;
+  assignBusy(panel, true);
+  message(target, 'Deleting product…');
+  try {
+    // Includes any size added from another device since this list loaded.
+    const { data, error } = await client.from('products').delete()
+      .or(`style_id.eq.${id},and(style_id.is.null,id.eq.${id})`).select('photo_paths');
+    if (error || !data.length) {
+      // The response may have been lost, so check whether the product is really still there.
+      const current = await styleRows(id);
+      if (current.error || current.data.length) throw new Error('Couldn’t delete the product. Try again.');
+    }
+    const photos = [...sizes, ...(data || [])].flatMap(size => size.photo_paths).concat([...(active?.staged || [])]);
+    const cleaned = await removeUnusedPhotos(photos, [], id).catch(() => false);
+    if (active && editor === active) releaseEditor();
+    const notice = `“${name}” was deleted.`;
+    await showProducts(cleaned ? notice : `${notice} Some of its photos couldn’t be cleaned up.`, !cleaned, true);
+  } catch (failure) {
+    message(target, failure.message, true);
+  } finally {
+    if (active) active.busy = false;
+    assignBusy(panel, false);
+  }
+}
+
 async function saveProduct(event) {
   event.preventDefault();
   const active = editor;
@@ -482,6 +552,9 @@ $('#add-size').addEventListener('click', () => {
   editor.dirty = true;
   row.elements.namedItem('size').focus();
 });
+$('#delete-product').addEventListener('click', () => { if (editor?.sizes.length) deleteProduct(editor.sizes); });
+$('#delete-cancel').addEventListener('click', () => $('#delete-dialog').close());
+$('#delete-confirm').addEventListener('click', () => $('#delete-dialog').close('delete'));
 photoList.addEventListener('click', changePhoto);
 fields.category.addEventListener('change', setMeasurements);
 form.addEventListener('input', () => { if (editor) editor.dirty = true; });

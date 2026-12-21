@@ -103,17 +103,27 @@
           <button id="save-draft" type="submit" name="action" value="draft">Save draft</button>
           <button id="unpublish-product" type="submit" name="action" value="draft" hidden>Move to drafts</button>
           <a id="live-product" class="quiet" href="../" target="_blank" rel="noopener" hidden>View listing ↗</a>
+          <button id="delete-product" class="danger" type="button" hidden>Delete product</button>
         </div>
       </form>
     </section>
   </main>
-  <dialog id="install-help" aria-labelledby="install-title">
+  <dialog id="delete-dialog" class="dialog" aria-labelledby="delete-title" aria-describedby="delete-text">
+    <h2 id="delete-title">Delete this product?</h2>
+    <p id="delete-text"></p>
+    <div class="dialog-actions">
+      <button id="delete-cancel" type="button">Keep it</button>
+      <button id="delete-confirm" class="danger-solid" type="button">Delete</button>
+    </div>
+  </dialog>
+  <dialog id="install-help" class="dialog" aria-labelledby="install-title">
     <h2 id="install-title">Download the app</h2>
     <ol id="install-steps"></ol>
     <button id="install-close" class="primary" type="button">Got it</button>
   </dialog>
   <template id="product-row">
     <li class="product-row">
+      <span class="product-thumb"><img width="72" height="90" alt="" loading="lazy" decoding="async" hidden></span>
       <span class="product-text"><strong></strong><small></small></span>
       <div class="row-actions">
         <select>
@@ -121,7 +131,8 @@
           <option value="reserved">Reserved</option>
           <option value="sold">Sold</option>
         </select>
-        <button type="button">Edit</button>
+        <button type="button" data-action="edit">Edit</button>
+        <button type="button" data-action="delete" class="danger">Delete</button>
       </div>
     </li>
   </template>
