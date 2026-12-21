@@ -1,35 +1,7 @@
-# Sold-out photos
+# Not used any more
 
-Drop photos of **sold** pieces into the matching folder. They show up in the site's
-**Archive** with a SOLD stamp. They can't be ordered.
+Sold pieces are now managed in the owner app (https://driftandflip.store/admin/):
+add the product, then tap **Mark as sold** and it moves to the Archive.
 
-```
-sold-out/
-├── shirts/
-├── shorts/
-└── hats/
-```
-
-## Name the file after the piece
-
-```
-Brand - Product name [Size].jpg
-```
-
-| File name | Shows as |
-|---|---|
-| `Chrome Hearts - Cemetery Cross Tee [L].jpg` | Chrome Hearts · Cemetery Cross Tee · size L |
-| `Stussy - 8 Ball Tee.jpg` | Stüssy · 8 Ball Tee |
-| `Chrome Hearts - Cemetery Cross Tee [L] (2).jpg` | 2nd photo of the same piece |
-
-- The size `[L]` is optional.
-- To add more photos of one piece, use the same name and add `(2)`, `(3)` and so on.
-  The first photo is the cover. The second shows when someone hovers the card.
-- A tall photo with the **front stacked above the back** is split in two automatically:
-  the front becomes the cover and the back shows on hover.
-- Photos are padded, never cropped, to fit the card shape.
-- JPG, PNG and WebP work. iPhone **HEIC** photos don't: export or share them as JPG first.
-- Photos are shrunk and converted to WebP for the site, and their hidden location data is
-  removed. The originals here stay as they are.
-
-The photos go live when the site is next deployed.
+The six pieces that used to be here were moved into the app on 22 Dec 2026.
+Their original photos are in `assets/products/originals/`.
