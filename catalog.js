@@ -2,14 +2,13 @@ export const SUPABASE_URL = 'https://wgaedzjusivntyzsrfpf.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_2L078xJC5-cQoyAXsM_dmA_lX2tVDEi';
 export const PHOTO_BUCKET = 'product-photos';
 export const PRODUCT_FIELDS = [
-  'id', 'name', 'brand', 'category', 'price', 'size', 'condition', 'description',
-  'chest_cm', 'length_cm', 'waist_cm', 'inseam_cm', 'status', 'photo_paths',
+  'id', 'name', 'brand', 'category', 'price', 'size', 'description', 'status', 'photo_paths',
   'created_at', 'published_at', 'style_id', 'size_position',
 ].join(',');
 export const PHOTO_URL_SECONDS = 60 * 60;
 
 const PAGE_SIZE = 100;
-const ORDER_FIELDS = 'id,name,brand,size,condition,price,status';
+const ORDER_FIELDS = 'id,name,brand,size,price,status';
 
 async function request(path, options) {
   const response = await fetch(SUPABASE_URL + path, {
@@ -65,14 +64,9 @@ export async function loadPublishedProducts() {
     cat: product.category,
     price: product.price,
     size: product.size,
-    cond: product.condition,
     desc: product.description,
     status: product.status,
     created: product.published_at,
-    m: {
-      chest: product.chest_cm, length: product.length_cm,
-      waist: product.waist_cm, inseam: product.inseam_cm,
-    },
     imgs: product.photo_paths.flatMap(path => urls.has(path) ? [{ url: urls.get(path) }] : []),
   }));
 }

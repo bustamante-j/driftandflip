@@ -84,8 +84,6 @@ input::file-selector-button { padding: 7px 12px; margin-right: 10px; border: 0; 
 .full-width { grid-column: 1 / -1; }
 .size-row { border: 1px solid var(--border); border-radius: 8px; margin: 16px 0; padding: 12px; }
 .size-row legend { padding-inline: 6px; font-weight: 700; }
-.size-measurements { margin-top: 14px; }
-.size-measurements p { margin-bottom: 8px; }
 .remove-size { margin-top: 12px; }
 .form-section input[type="file"] { margin-top: 12px; }
 .photo-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(205px, 100%), 1fr)); }

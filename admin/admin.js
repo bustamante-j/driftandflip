@@ -10,7 +10,7 @@ const sizeList = $('#size-list');
 const listPanel = $('#products-panel');
 const editorPanel = $('#editor-panel');
 const statuses = { available: 'Available', reserved: 'Reserved', sold: 'Sold' };
-const fieldsToRead = PRODUCT_FIELDS + ',revision';
+const fieldsToRead = PRODUCT_FIELDS + ',revision,condition';
 const photoTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const currency = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
 const pageSize = 100;
@@ -130,18 +130,6 @@ function releaseEditor() {
   form.reset();
 }
 
-function setMeasurements() {
-  const category = fields.category.value;
-  for (const section of sizeList.querySelectorAll('.size-measurements')) {
-    section.hidden = !['shirts', 'shorts'].includes(category);
-  }
-  for (const label of sizeList.querySelectorAll('[data-categories]')) {
-    const applicable = label.dataset.categories.split(' ').includes(category);
-    label.hidden = !applicable;
-    label.querySelector('input').disabled = !applicable;
-  }
-}
-
 function labelSizes() {
   [...sizeList.children].forEach((row, i) => {
     const input = row.elements.namedItem('size');
@@ -170,7 +158,6 @@ function addSize(product = null, id = product?.id || crypto.randomUUID()) {
   });
   sizeList.append(row);
   labelSizes();
-  setMeasurements();
   return row;
 }
 
@@ -222,7 +209,6 @@ async function openEditor(sizes = []) {
   if (active.published) live.href = `../#item/${encodeURIComponent(active.id)}`;
   message('#editor-message', '');
   message('#photo-message', '');
-  setMeasurements();
   renderPhotos();
   listPanel.hidden = true;
   editorPanel.hidden = false;
@@ -325,16 +311,12 @@ function readSizes() {
       size: inputs.size.value.trim() || null,
       status: inputs.status.value,
       price: number('price'),
-      condition: inputs.condition.value || null,
-      chest_cm: number('chest_cm'),
-      length_cm: number('length_cm'),
-      waist_cm: number('waist_cm'),
-      inseam_cm: number('inseam_cm'),
+      condition: 'DS',   // everything sold is brand new (deadstock); the database expects a value
     };
   });
 }
 
-const hasListingDetails = product => product.price != null && product.size && product.condition;
+const hasListingDetails = product => product.price != null && product.size;
 
 const styleRows = id => client.from('products').select(fieldsToRead)
   .or(`style_id.eq.${id},and(style_id.is.null,id.eq.${id})`).order('size_position');
@@ -367,7 +349,7 @@ async function changeStatus(product, status) {
     openEditor([product]);
     sizeList.firstElementChild.elements.status.value = status;
     editor.dirty = true;
-    message('#editor-message', 'Enter a price, size, and condition before changing this status.', true);
+    message('#editor-message', 'Enter a price and size before changing this status.', true);
     return;
   }
   assignBusy(listPanel, true);
@@ -375,7 +357,7 @@ async function changeStatus(product, status) {
   let notice = `Status changed to ${statuses[status]}.`;
   let failed = false;
   try {
-    const { data, error } = await client.from('products').update({ status })
+    const { data, error } = await client.from('products').update({ status, condition: 'DS' })
       .eq('id', product.id).eq('revision', product.revision).select('id').maybeSingle();
     if (error || !data) {
       const current = await client.from('products').select('status').eq('id', product.id).maybeSingle();
@@ -456,7 +438,7 @@ async function saveProduct(event) {
   else if (new Set(sizeLabels).size !== sizeLabels.length) error = 'Use a different label for each size.';
   else if (publish && !active.photos.length) error = 'Add at least one photo before publishing.';
   else if (publish && sizes.some(size => size.status !== 'sold' && !hasListingDetails(size))) {
-    error = 'Enter a price, size, and condition for each available or reserved piece.';
+    error = 'Enter a price and size for each available or reserved piece.';
   }
   if (error) {
     message('#editor-message', error, true);
@@ -556,7 +538,6 @@ $('#delete-product').addEventListener('click', () => { if (editor?.sizes.length)
 $('#delete-cancel').addEventListener('click', () => $('#delete-dialog').close());
 $('#delete-confirm').addEventListener('click', () => $('#delete-dialog').close('delete'));
 photoList.addEventListener('click', changePhoto);
-fields.category.addEventListener('change', setMeasurements);
 form.addEventListener('input', () => { if (editor) editor.dirty = true; });
 form.addEventListener('submit', saveProduct);
 window.addEventListener('beforeunload', event => {

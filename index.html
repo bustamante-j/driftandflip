@@ -318,14 +318,6 @@ html.has-cursor.modal-open .m-media.is-zoom{cursor:zoom-out!important}
 .m-media.is-zoom ~ .m-zoom-hint{opacity:0}
 .m-share{position:absolute;right:16px;bottom:16px;z-index:2;background:rgba(0,0,0,.72)}
 .m-new{background:var(--ivory);color:#000;border-color:var(--ivory)}
-.m-measure{border-top:1px solid var(--line);padding-top:14px}
-.m-measure-head{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted)}
-.unit{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:2px}
-.unit button{min-width:40px;min-height:30px;padding:0 10px;border-radius:999px;font-size:11px;letter-spacing:.12em;color:var(--muted);transition:background-color .3s,color .3s}
-.unit button[aria-pressed="true"]{background:var(--ivory);color:#000}
-.m-measure-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin-top:12px}
-.m-measure-list dt{color:var(--muted);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
-.m-measure-list dd{font:800 clamp(16px,1.5vw,20px) var(--f-wide);margin-top:4px;font-variant-numeric:tabular-nums}
 .m-media > *{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .m-media .ph{inset:-6%;width:112%;height:112%}
 .m-info{display:flex;flex-direction:column;justify-content:safe flex-end;overflow-y:auto;overscroll-behavior:contain;min-height:0;gap:clamp(12px,2vw,24px);padding:clamp(20px,4vw,56px);border-top:1px solid var(--line)}
@@ -339,7 +331,7 @@ html.has-cursor.modal-open .m-media.is-zoom{cursor:zoom-out!important}
 .m-thumb{width:56px;aspect-ratio:4/5;overflow:hidden;border:1px solid var(--line);opacity:.5;transition:opacity .3s,border-color .3s}
 .m-thumb img{width:100%;height:100%;object-fit:cover}
 .m-thumb:hover,.m-thumb[aria-pressed="true"]{opacity:1;border-color:var(--ivory)}
-.m-specs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.m-specs{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--line)}
 .m-specs div{padding:14px 0 0}
 .m-specs dt{color:var(--muted)}
 .m-specs dd{font-family:var(--f-wide);font-weight:800;font-stretch:110%;font-size:clamp(16px,1.6vw,22px);text-transform:uppercase;margin-top:4px}
@@ -726,22 +718,11 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
       <div class="m-thumbs" id="m-thumbs" role="group" aria-label="Photos"></div>
       <dl class="m-specs mono">
         <div><dt>Size</dt><dd id="m-size"></dd></div>
-        <div><dt>Cond.</dt><dd id="m-cond"></dd></div>
         <div><dt>Type</dt><dd id="m-cat"></dd></div>
       </dl>
       <div class="field" id="m-size-picker" hidden>
         <label for="m-size-select">Choose a size</label>
         <select id="m-size-select"></select>
-      </div>
-      <div class="m-measure" id="m-measure" hidden>
-        <div class="m-measure-head">
-          <span class="mono">Measurements</span>
-          <div class="unit" role="group" aria-label="Units">
-            <button type="button" class="mono" data-unit="cm" aria-pressed="true">cm</button>
-            <button type="button" class="mono" data-unit="in" aria-pressed="false">in</button>
-          </div>
-        </div>
-        <dl class="m-measure-list" id="m-measure-list"></dl>
       </div>
       <div class="m-nav">
         <button class="btn btn-primary btn-shine m-add" type="button" id="m-add" data-cursor="link"></button>
@@ -922,7 +903,6 @@ const CONFIG = {
   const pad = (n, l = 2) => String(n).padStart(l, '0');
 
   /* ---------- placeholder garment art ---------- */
-  const condLabel = c => (c === 'DS' ? 'Brand new' : c || '');   // stored as DS (deadstock)
   const SHAPES = {
     earrings: { body:`<circle class="s" cx="62" cy="62" r="20"/><circle class="s" cx="138" cy="62" r="20"/><path class="s" d="M62 82V104M138 82V104"/><use class="mk" href="#i-cross" x="38" y="102" width="48" height="58"/>`, mark:[138, 130, 48] },
     shirts: { body:`<path class="g" d="M72 34Q100 52 128 34L164 50 184 90 158 102 150 88V194H50V88L42 102 16 90 36 50Z"/><path class="s" d="M72 34Q100 52 128 34M50 88 42 102M150 88l8 14"/><path class="s" d="M88 36q12 8 24 0" opacity=".5"/>`, mark:[100, 94, 30] },
@@ -980,7 +960,7 @@ const CONFIG = {
   const normalize = p => {
     const status = ['available', 'reserved', 'sold'].includes(p.status) ? p.status : (p.sold ? 'sold' : 'available');
     const created = p.created ? Date.parse(p.created) : 0;
-    return { ...p, status, sold: status === 'sold', created: created || 0, m: p.m || null,
+    return { ...p, status, sold: status === 'sold', created: created || 0,
       imgs: p.imgs || (p.img ? [{ url: p.img }] : []) };
   };
   // sold pieces from assets/products/sold-out/ (built by scripts/build_sold.py → data/sold-out.json)
@@ -1015,7 +995,7 @@ const CONFIG = {
     if (view.cat !== 'all' && p.cat !== view.cat) return false;
     if (view.brand !== 'all' && p.brand !== view.brand) return false;
     if (!view.q) return true;
-    const sizes = p.variants.map(variant => `${variant.size || ''} ${condLabel(variant.cond)}`).join(' ');
+    const sizes = p.variants.map(variant => variant.size || '').join(' ');
     const hay = `${p.brand} ${p.name} ${p.cat} size ${sizes}`.toLowerCase();
     return view.q.split(/\s+/).every(t => hay.includes(t));
   };
@@ -1878,7 +1858,7 @@ const CONFIG = {
           <div class="bag-mid">
             <span class="bag-meta mono">${pad(i + 1)} · ${esc(p.brand)}</span>
             <h3>${esc(p.name)}</h3>
-            <span class="bag-meta mono">Size ${esc(p.size)}${p.cond ? ' · ' + esc(condLabel(p.cond)) : ''}</span>
+            <span class="bag-meta mono">Size ${esc(p.size)}</span>
           </div>
           <div class="bag-right">
             <span class="price">${money(p.price)}</span>
@@ -2009,7 +1989,7 @@ const CONFIG = {
 
     /* ---- review and live catalog check ---- */
     const lineItem = p => ({
-      id: p.id, brand: p.brand, name: p.name, size: p.size, cond: p.cond,
+      id: p.id, brand: p.brand, name: p.name, size: p.size,
       price: Number(p.price), code: String(p.id).replace(/[^a-z0-9]/gi, '').slice(-6).toUpperCase(),
     });
     function buildReview() {
@@ -2057,7 +2037,7 @@ const CONFIG = {
         if (Number(product.price) !== old.price) {
           changes.push(`${old.name} changed from ${money(old.price)} to ${money(product.price)}.`);
         }
-        if (product.name !== old.name || product.brand !== old.brand || product.size !== old.size || product.condition !== old.cond) {
+        if (product.name !== old.name || product.brand !== old.brand || product.size !== old.size) {
           changes.push(`${old.name} has updated product details.`);
         }
       }
@@ -2066,8 +2046,8 @@ const CONFIG = {
         if (!checked.has(product.id)) return [product];
         const row = fresh.get(product.id);
         if (!row) return [];
-        const { name, brand, size, condition, price, status } = row;
-        return [{ ...product, name, brand, size, cond: condition, price, status, sold: status === 'sold' }];
+        const { name, brand, size, price, status } = row;
+        return [{ ...product, name, brand, size, price, status, sold: status === 'sold' }];
       });
       ids = ids.filter(id => !checked.has(id) || available.has(id));
       renderProducts(updated, false);
@@ -2260,7 +2240,7 @@ const CONFIG = {
         txt(money(it.price), R, y, `700 28px ${MONO}`, IV, 'right');
         nl.forEach((l, j) => txt(l, NX, y + j * 34, `800 28px ${WIDE}`, IV, 'left', 0, NW));
         y += (nl.length - 1) * 34 + 32;
-        txt(`SIZE ${it.size}${it.cond ? ' · ' + condLabel(it.cond).toUpperCase() : ''} · #${it.code}`, NX, y, `400 17px ${MONO}`, MU, 'left', 2, NW);
+        txt(`SIZE ${it.size} · #${it.code}`, NX, y, `400 17px ${MONO}`, MU, 'left', 2, NW);
         y += 48;
       });
       rule(y); y += 56;
@@ -2420,14 +2400,12 @@ const CONFIG = {
       $('#m-brand').innerHTML = esc(p.brand)
         + (p.status !== 'available' ? `<span class="m-sold mono">${p.status === 'sold' ? 'Sold' : 'Reserved'}</span>` : '')
         + (isNew(p) ? '<span class="m-sold m-new mono">New</span>' : '');
-      renderMeasure(chosen || {});
       setZoom(false);
       $('#m-price').textContent = chosen ? (chosen.price != null ? money(chosen.price) : 'Sold out') : stylePrice(style);
       const hasSizes = style.variants.length > 1;
       $('#m-size-picker').hidden = !hasSizes;
       $('#m-size').parentElement.hidden = hasSizes;
       $('#m-size').textContent = chosen?.size || '—';
-      $('#m-cond').textContent = condLabel(chosen?.cond) || '—';
       $('#m-cat').textContent = p.cat;
       if (hasSizes) {
         const prompt = new Option('Select a size', '');
@@ -2454,26 +2432,6 @@ const CONFIG = {
         : on ? '<svg aria-hidden="true"><use href="#i-check"/></svg>Added · View'
         : '<svg aria-hidden="true"><use href="#i-plus"/></svg>Add to order';
     };
-
-    // measurements (stored in cm, shown in cm or inches)
-    const M_LABELS = { chest: 'Pit to pit', length: 'Length', waist: 'Waist (flat)', inseam: 'Inseam' };
-    let unit = 'cm';
-    try { unit = localStorage.getItem('df.unit') === 'in' ? 'in' : 'cm'; } catch (e) {}
-    const fmtLen = v => unit === 'in' ? `${(v / 2.54).toFixed(1)} in` : `${Math.round(v * 10) / 10} cm`;
-    const renderMeasure = (p) => {
-      const rows = Object.keys(M_LABELS).filter(k => p.m && Number(p.m[k]) > 0);
-      $('#m-measure').hidden = !rows.length;
-      $('#m-measure-list').innerHTML = rows.map(k => `<div><dt class="mono">${M_LABELS[k]}</dt><dd>${fmtLen(+p.m[k])}</dd></div>`).join('');
-      $$('.unit button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.unit === unit)));
-    };
-    $('.unit').addEventListener('click', e => {
-      const b = e.target.closest('button');
-      if (!b || b.dataset.unit === unit) return;
-      unit = b.dataset.unit;
-      try { localStorage.setItem('df.unit', unit); } catch (err) {}
-      renderMeasure(selected() || {});
-      if (hasG && !RM) gsap.from('#m-measure-list dd', { yPercent: 60, opacity: 0, duration: .5, ease: 'expo.out', stagger: .04 });
-    });
 
     // zoom: click / tap toggles, move or drag pans
     const media = $('#m-media');
