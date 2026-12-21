@@ -9,7 +9,9 @@
 <link rel="icon" type="image/png" sizes="64x64" href="assets/logo/favicon.png">
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
 <meta property="og:title" content="Drift & Flip">
-<meta property="og:image" content="assets/logo/LOGO.png">
+<meta property="og:description" content="Chrome Hearts, Stüssy & more. Rare finds, solid fits.">
+<meta property="og:url" content="https://driftandflip.store/">
+<meta property="og:image" content="https://driftandflip.store/assets/logo/LOGO.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -222,6 +224,10 @@ section{position:relative}
 .card-add[aria-pressed="true"] .i-check{display:block}
 .card-add:hover,.card-add[aria-pressed="true"]{background:var(--ivory);color:#000;border-color:var(--ivory)}
 .card-add:active{transform:scale(.92)}
+.card-sizes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.size-chip{min-width:44px;min-height:44px;padding:0 10px;border:1px solid var(--line-strong);font:700 13px var(--f-mono);text-transform:uppercase;transition:background-color .25s,color .25s,border-color .25s}
+.size-chip:hover:not([disabled]),.size-chip[aria-pressed="true"]{background:var(--ivory);color:#000;border-color:var(--ivory)}
+.size-chip[disabled]{color:var(--muted);opacity:.6;text-decoration:line-through;cursor:not-allowed}
 .fly-ghost{position:fixed;z-index:96;pointer-events:none;overflow:hidden;border:1px solid var(--line-strong);background:radial-gradient(circle at 50% 42%,#1b1b1b,#060606 72%)}
 .fly-ghost > *{width:100%;height:100%;object-fit:cover}
 .fly-ghost > .ph{width:112%;height:112%;margin:-6%}
@@ -250,6 +256,17 @@ section{position:relative}
 .ph .g{fill:url(#g-fabric);stroke:url(#g-chrome);stroke-width:1.4}
 .ph .s{fill:none;stroke:url(#g-chrome);stroke-width:1;opacity:.75}
 .ph .mk{fill:url(#g-chrome-b)}
+
+/* ============================================================
+   HOW TO ORDER
+   ============================================================ */
+.how{padding:clamp(44px,6vw,90px) var(--gutter);border-top:1px solid var(--line)}
+.how-title{font-size:clamp(40px,5vw,72px);line-height:1.1;margin-bottom:clamp(20px,3vw,40px)}
+.how-list{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,48px)}
+.how-list li{display:flex;gap:18px;align-items:flex-start}
+.how-n{font-size:52px;line-height:1;min-width:.7em;margin-top:-12px}
+.how-list h3{font:800 18px/1.25 var(--f-wide);text-transform:uppercase}
+.how-list p{margin-top:4px;color:var(--muted);line-height:1.5}
 
 /* ============================================================
    ARCHIVE (sold)
@@ -308,8 +325,11 @@ html.modal-open{overflow:hidden}
 .modal-inner{position:absolute;inset:clamp(0px,3vw,40px);display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;background:#050505;border:1px solid var(--line-strong);overflow:hidden}
 @media (min-width:900px){.modal-inner{grid-template-columns:1.15fr 1fr;grid-template-rows:1fr}}
 .m-media-wrap{position:relative;overflow:hidden;background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/12.5% 11.1%,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/12.5% 11.1%,radial-gradient(circle at 50% 42%,#1d1d1d,#050505 72%);min-height:0}
-.m-media{position:absolute;inset:0;overflow:hidden;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
-.m-media.is-zoom{cursor:zoom-out;touch-action:none}
+.m-media{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.m-media::-webkit-scrollbar{display:none}
+.m-slide{position:relative;flex:0 0 100%;height:100%;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always}
+.m-count{position:absolute;left:16px;top:16px;z-index:2;padding:6px 10px;background:rgba(0,0,0,.72);border:1px solid var(--line);font-size:12px}
+.m-media.is-zoom{cursor:zoom-out;touch-action:none;overflow:hidden}
 html.has-cursor.modal-open .m-media{cursor:zoom-in!important}
 html.has-cursor.modal-open .m-media.is-zoom{cursor:zoom-out!important}
 .m-media:focus-visible{outline-offset:-4px}
@@ -318,13 +338,17 @@ html.has-cursor.modal-open .m-media.is-zoom{cursor:zoom-out!important}
 .m-media.is-zoom ~ .m-zoom-hint{opacity:0}
 .m-share{position:absolute;right:16px;bottom:16px;z-index:2;background:rgba(0,0,0,.72)}
 .m-new{background:var(--ivory);color:#000;border-color:var(--ivory)}
-.m-media > *{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.m-media .ph{inset:-6%;width:112%;height:112%}
-.m-info{display:flex;flex-direction:column;justify-content:safe flex-end;overflow-y:auto;overscroll-behavior:contain;min-height:0;gap:clamp(12px,2vw,24px);padding:clamp(20px,4vw,56px);border-top:1px solid var(--line)}
+.m-slide > *{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.m-slide .ph{inset:-6%;width:112%;height:112%}
+.m-info{display:flex;flex-direction:column;min-height:0;border-top:1px solid var(--line)}
+.m-body{flex:1;display:flex;flex-direction:column;justify-content:safe flex-end;overflow-y:auto;overscroll-behavior:contain;min-height:0;gap:clamp(12px,2vw,24px);padding:clamp(20px,4vw,56px);scrollbar-width:thin;scrollbar-color:#333 transparent}
+/* price + button never scroll away */
+.m-buy{flex-shrink:0;display:flex;align-items:center;gap:18px;padding:14px clamp(20px,4vw,56px) calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#0a0a0a}
 @media (min-width:900px){.m-info{border-top:0;border-left:1px solid var(--line)}}
 .m-brand{color:var(--muted)}
 .m-name{font-size:clamp(34px,5vw,84px);line-height:.9}
-.m-price{font-family:var(--f-goth);font-weight:700;font-size:clamp(36px,4.6vw,72px);line-height:1}
+.m-price{font-family:var(--f-goth);font-weight:700;font-size:clamp(32px,3.2vw,48px);line-height:1.1;white-space:nowrap}
+.m-price.is-long{font-size:clamp(21px,2vw,30px)}
 .m-desc{font-family:var(--f-serif);font-style:italic;font-size:clamp(18px,1.5vw,22px);line-height:1.45;color:var(--muted);max-width:48ch}
 .m-desc:empty,.m-thumbs:empty{display:none}
 .m-thumbs{display:flex;flex-wrap:wrap;gap:8px}
@@ -345,6 +369,7 @@ html.has-cursor.modal-open .m-media.is-zoom{cursor:zoom-out!important}
 .m-sold{display:inline-block;margin-left:12px;padding:4px 10px;border:1px solid var(--ivory);vertical-align:middle;font-size:12px}
 
 .m-nav{align-items:center}
+.m-nav .mono{flex:1;color:var(--muted)}
 .m-add{flex:1;min-height:52px}
 
 /* ============================================================
@@ -467,7 +492,7 @@ html.has-cursor.modal-open .m-media.is-zoom{cursor:zoom-out!important}
 /* toasts */
 .toasts{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:95;display:grid;gap:8px;width:min(92vw,440px);pointer-events:none}
 dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;transform:none;width:min(calc(100vw - 96px),420px)}
-.m-info,.bag-body{scrollbar-width:thin;scrollbar-color:#333 transparent}
+.bag-body{scrollbar-width:thin;scrollbar-color:#333 transparent}
 .toast{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:8px 8px 8px 18px;background:#111;color:var(--ivory);border:1px solid var(--line-strong);box-shadow:0 14px 40px rgba(0,0,0,.6);font-size:13px;letter-spacing:.05em;text-transform:uppercase}
 .toast button{min-height:36px;padding:0 14px;font:700 12.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;background:var(--ivory);color:#000;flex-shrink:0}
 .toast .toast-x{display:grid;place-items:center;width:36px;padding:0;background:transparent;color:var(--ivory);border:1px solid var(--line-strong)}
@@ -513,6 +538,10 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
   .card-add{right:6px;top:6px;width:40px;height:40px;padding:0;justify-content:center}
   .card-add span{display:none}
   .card-add svg{width:18px;height:18px}
+  .how-list{grid-template-columns:1fr}
+  .modal-inner{grid-template-rows:minmax(42dvh,1fr) minmax(0,auto)}
+  .m-info{max-height:58dvh}
+  .m-thumbs{display:none}
   .archive{padding:44px 0 36px}
   .arc-card{width:min(62vw,240px)}
   .manifesto{padding:64px var(--gutter)}
@@ -665,6 +694,15 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
     </div>
   </section>
 
+  <!-- HOW TO ORDER -->
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title" class="how-title goth chrome">How to order</h2>
+    <ol class="how-list">
+      <li><span class="how-n goth chrome" aria-hidden="true">1</span><div><h3>Pick your piece</h3><p>Choose your size and add it to your order.</p></div></li>
+      <li><span class="how-n goth chrome" aria-hidden="true">2</span><div><h3>Send your receipt</h3><p>Fill in your details, then send us the receipt on Messenger.</p></div></li>
+      <li><span class="how-n goth chrome" aria-hidden="true">3</span><div><h3>Pay and get it</h3><p>We confirm, you pay, then meet up, pick up, or get it delivered.</p></div></li>
+    </ol>
+  </section>
 
   <!-- ARCHIVE -->
   <section class="archive" id="archive" aria-labelledby="archive-title" hidden>
@@ -707,27 +745,33 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
     <button class="m-btn m-close" type="button" aria-label="Close" data-cursor="link"><svg><use href="#i-close"/></svg></button>
     <div class="m-media-wrap">
       <div class="m-media" id="m-media" role="button" tabindex="0" aria-label="Zoom photo" aria-pressed="false"></div>
+      <span class="m-count mono" id="m-count" aria-live="polite" hidden></span>
       <span class="m-zoom-hint mono" aria-hidden="true"><svg><use href="#i-zoom"/></svg><span>Tap to zoom</span></span>
       <button class="m-btn m-share" type="button" id="m-share" aria-label="Share this piece" data-cursor="link"><svg><use href="#i-share"/></svg></button>
     </div>
     <div class="m-info">
+      <div class="m-body">
       <span class="m-brand mono" id="m-brand"></span>
       <h2 class="m-name wide" id="m-name"></h2>
-      <div class="m-price chrome" id="m-price"></div>
+      <div class="field" id="m-size-picker" hidden>
+        <label for="m-size-select">Choose a size</label>
+        <select id="m-size-select"></select>
+      </div>
       <p class="m-desc" id="m-desc"></p>
       <div class="m-thumbs" id="m-thumbs" role="group" aria-label="Photos"></div>
       <dl class="m-specs mono">
         <div><dt>Size</dt><dd id="m-size"></dd></div>
         <div><dt>Type</dt><dd id="m-cat"></dd></div>
       </dl>
-      <div class="field" id="m-size-picker" hidden>
-        <label for="m-size-select">Choose a size</label>
-        <select id="m-size-select"></select>
-      </div>
       <div class="m-nav">
-        <button class="btn btn-primary btn-shine m-add" type="button" id="m-add" data-cursor="link"></button>
+        <span class="mono">More pieces</span>
         <button class="m-btn" type="button" id="m-prev" aria-label="Previous item" data-cursor="link"><svg style="transform:scaleX(-1)"><use href="#i-arrow"/></svg></button>
         <button class="m-btn" type="button" id="m-next" aria-label="Next item" data-cursor="link"><svg><use href="#i-arrow"/></svg></button>
+      </div>
+      </div>
+      <div class="m-buy">
+        <div class="m-price chrome" id="m-price"></div>
+        <button class="btn btn-primary btn-shine m-add" type="button" id="m-add" data-cursor="link"></button>
       </div>
     </div>
   </div>
@@ -1168,6 +1212,10 @@ const CONFIG = {
     return `<button class="card-add" type="button" data-id="${esc(p.id)}" aria-pressed="${on}" aria-label="${on ? 'Remove' : 'Add'} ${esc(p.name)} ${on ? 'from' : 'to'} your order" data-cursor="link">
       <svg class="i-plus" aria-hidden="true"><use href="#i-plus"/></svg><svg class="i-check" aria-hidden="true"><use href="#i-check"/></svg><span>${on ? 'Added' : 'Add'}</span></button>`;
   };
+  const sizeChips = p => `<div class="card-sizes" role="group" aria-label="Sizes">${p.variants.map(v => {
+    const on = order.has(v.id), state = v.status === 'available' ? '' : `, ${v.status}`;
+    return `<button class="size-chip" type="button" data-id="${esc(v.id)}" aria-pressed="${on}" aria-label="Size ${esc(v.size)}${state}" data-cursor="link"${isAvail(v) ? '' : ' disabled'}>${esc(v.size)}</button>`;
+  }).join('')}</div>`;
   const cardHTML = p => `
     <div class="card is-${p.status}" data-id="${esc(p.key)}" data-cat="${esc(p.cat)}" data-flip-id="${esc(p.key)}">
     <a class="card-hit" href="${productHash(p.key)}" data-cursor="view">
@@ -1181,10 +1229,9 @@ const CONFIG = {
         <span class="card-brand mono">${esc(p.brand)}</span>
         <h3 class="card-name">${esc(p.name)}</h3>
         <span class="price">${stylePrice(p)}</span>
-        ${p.variants.length > 1 ? '<span class="card-brand mono">Choose a size</span>' : ''}
       </div>
     </a>
-    ${p.variants.length === 1 && isAvail(p) ? addBtn(p.variants[0]) : ''}
+    ${p.variants.length > 1 ? sizeChips(p) : isAvail(p) ? addBtn(p.variants[0]) : ''}
     </div>`;
 
   /* ---------- order (bag → receipt → Messenger) ---------- */
@@ -1822,6 +1869,7 @@ const CONFIG = {
         b.setAttribute('aria-label', `${on ? 'Remove' : 'Add'} ${name} ${on ? 'from' : 'to'} your order`);
         $('span', b).textContent = on ? 'Added' : 'Add';
       });
+      $$('.size-chip').forEach(b => b.setAttribute('aria-pressed', String(has(b.dataset.id))));
       if (dlg.open) renderBag();
     }
     function bump() {
@@ -2351,7 +2399,7 @@ const CONFIG = {
     });
     // quick add from the grid
     $('#grid').addEventListener('click', e => {
-      const b = e.target.closest('.card-add');
+      const b = e.target.closest('.card-add, .size-chip');
       if (!b) return;
       e.preventDefault();
       const id = b.dataset.id;
@@ -2391,8 +2439,10 @@ const CONFIG = {
       activeSize = style.variants.length === 1 ? style.variants[0].id : selectedId;
       const chosen = selected();
       const p = chosen || style;
-      $('#m-media').innerHTML = art(p, SIZES);
       const n = (p.imgs || []).length;
+      $('#m-media').innerHTML = n > 1 ? p.imgs.map((im, i) => `<div class="m-slide">${photo(p, i, SIZES)}</div>`).join('') : `<div class="m-slide">${art(p, SIZES)}</div>`;
+      $('#m-media').scrollLeft = 0;
+      showSlide(0, n);
       $('#m-thumbs').innerHTML = n > 1 ? p.imgs.map((im, i) =>
         `<button type="button" class="m-thumb" data-i="${i}" aria-label="Photo ${i + 1}" aria-pressed="${i === 0}" data-cursor="link">${photo(p, i, '72px')}</button>`).join('') : '';
       $('#m-desc').textContent = p.desc || '';
@@ -2402,6 +2452,8 @@ const CONFIG = {
         + (isNew(p) ? '<span class="m-sold m-new mono">New</span>' : '');
       setZoom(false);
       $('#m-price').textContent = chosen ? (chosen.price != null ? money(chosen.price) : 'Sold out') : stylePrice(style);
+      $('#m-price').hidden = $('#m-price').textContent === 'Sold out';   // the button already says it
+      $('#m-price').classList.toggle('is-long', $('#m-price').textContent.length > 8);
       const hasSizes = style.variants.length > 1;
       $('#m-size-picker').hidden = !hasSizes;
       $('#m-size').parentElement.hidden = hasSizes;
@@ -2435,10 +2487,22 @@ const CONFIG = {
 
     // zoom: click / tap toggles, move or drag pans
     const media = $('#m-media');
-    let zoomed = false;
+    let zoomed = false, slide = 0;
+    const slideArt = () => media.children[slide]?.firstElementChild;
+    // photos swipe natively; this keeps the counter and thumbnails in step
+    function showSlide(i, n = media.children.length) {
+      slide = i;
+      $('#m-count').hidden = n < 2;
+      $('#m-count').textContent = `${i + 1} / ${n}`;
+      $$('.m-thumb').forEach((t, k) => t.setAttribute('aria-pressed', String(k === i)));
+    }
+    media.addEventListener('scroll', () => {
+      const i = Math.round(media.scrollLeft / (media.clientWidth || 1));
+      if (i !== slide && media.children[i]) showSlide(i);
+    }, { passive: true });
     $('.m-zoom-hint span').textContent = matchMedia('(pointer: coarse)').matches ? 'Tap to zoom' : 'Click to zoom';
     const pan = (e) => {
-      const el = media.firstElementChild;
+      const el = slideArt();
       if (!el || !e) return;
       const r = media.getBoundingClientRect();
       const x = Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100));
@@ -2450,7 +2514,7 @@ const CONFIG = {
       zoomed = on;
       media.classList.toggle('is-zoom', on);
       media.setAttribute('aria-pressed', String(on));
-      const el = media.firstElementChild;
+      const el = slideArt();
       if (!el) return;
       if (on) { if (e) pan(e); else el.style.transformOrigin = '50% 50%'; }
       if (hasG && !RM) gsap.to(el, { scale: on ? 2.2 : 1, duration: .6, ease: 'expo.out', overwrite: 'auto' });
@@ -2466,7 +2530,10 @@ const CONFIG = {
       const p = displayed();
       if (!p) return;
       const variant = STYLES.get(activeStyle)?.variants.length > 1 ? selected()?.id : null;
-      const url = `${location.origin}${location.pathname}${productHash(activeStyle, variant)}`;
+      // /p/ links show the product's own photo and price when shared (worker/index.js)
+      const url = /(^|\.)driftandflip\.store$/.test(location.hostname)
+        ? `${location.origin}/p/${[activeStyle, variant].filter(Boolean).map(encodeURIComponent).join('/')}`
+        : `${location.origin}${location.pathname}${productHash(activeStyle, variant)}`;
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {
         try { await navigator.share({ title: `${p.brand} ${p.name} — Drift&Flip`, text: `${[p.brand, p.name].filter(Boolean).join(' ')} · ${p.price != null ? money(p.price) : 'Sold out'}`, url }); return; }
         catch (e) { if (e.name === 'AbortError') return; }
@@ -2505,8 +2572,8 @@ const CONFIG = {
       if (hasG && !RM) {
         gsap.timeline()
           .fromTo('.modal-inner', { clipPath: 'inset(50% 0 50% 0)' }, { clipPath: 'inset(0% 0 0% 0)', duration: .9, ease: 'expo.inOut' })
-          .fromTo('#m-media > *', { scale: 1.3 }, { scale: 1, duration: 1.4, ease: 'expo.out' }, .3)
-          .fromTo('.m-info > *', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: 'expo.out', stagger: .06 }, .4);
+          .fromTo('.m-slide:first-child > *', { scale: 1.3 }, { scale: 1, duration: 1.4, ease: 'expo.out' }, .3)
+          .fromTo('.m-body > *, .m-buy', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: 'expo.out', stagger: .06 }, .4);
       }
     };
 
@@ -2536,9 +2603,9 @@ const CONFIG = {
       history.replaceState(null, '', productHash(style.key));
       if (hasG && !RM) {
         gsap.timeline()
-          .to(['#m-media', '.m-info > *:not(.m-nav)'], { opacity: 0, x: -30 * d, duration: .25, ease: 'power2.in', stagger: .02 })
+          .to(['#m-media', '.m-body > *:not(.m-nav)', '.m-price'], { opacity: 0, x: -30 * d, duration: .25, ease: 'power2.in', stagger: .02 })
           .add(() => fill(style))
-          .fromTo(['#m-media', '.m-info > *:not(.m-nav)'], { opacity: 0, x: 30 * d }, { opacity: 1, x: 0, duration: .6, ease: 'expo.out', stagger: .03 });
+          .fromTo(['#m-media', '.m-body > *:not(.m-nav)', '.m-price'], { opacity: 0, x: 30 * d }, { opacity: 1, x: 0, duration: .6, ease: 'expo.out', stagger: .03 });
       } else fill(style);
     };
 
@@ -2554,17 +2621,9 @@ const CONFIG = {
 
     $('#m-thumbs').addEventListener('click', e => {
       const b = e.target.closest('.m-thumb');
-      const p = displayed();
-      if (!b || !p) return;
-      const i = +b.dataset.i;
-      $$('.m-thumb').forEach(t => t.setAttribute('aria-pressed', String(t === b)));
+      if (!b) return;
       setZoom(false);
-      const swap = () => { $('#m-media').innerHTML = photo(p, i, SIZES); };
-      if (hasG && !RM) gsap.timeline()
-        .to('#m-media > *', { opacity: 0, duration: .2 })
-        .add(swap)
-        .fromTo('#m-media > *', { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: .8, ease: 'expo.out' });
-      else swap();
+      media.scrollTo({ left: +b.dataset.i * media.clientWidth, behavior: RM ? 'auto' : 'smooth' });
     });
     $('.m-close').addEventListener('click', () => close());
     $('#m-prev').addEventListener('click', () => step(-1));

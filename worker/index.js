@@ -1,0 +1,82 @@
+// Share links: /p/<product>[/<size>] shows the product's own photo, name and price in
+// Messenger/Facebook previews, then sends people to the shop. Everything else is a static file.
+const PRODUCT = /^\/p\/([a-z0-9-]{1,120})(?:\/([a-f0-9-]{36}|photo))?\/?$/i;
+const UUID = /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const peso = n => '₱' + Number(n).toLocaleString('en-US');
+
+const api = (env, path, init = {}) => fetch(env.SUPABASE_URL + path, {
+  ...init, headers: { apikey: env.SUPABASE_KEY, ...init.headers }, signal: AbortSignal.timeout(8000),
+});
+
+async function findProduct(env, origin, key) {
+  if (!UUID.test(key)) {                       // older pieces that only live in the Archive
+    const { items = [] } = await (await env.ASSETS.fetch(origin + '/data/sold-out.json')).json();
+    const item = items.find(p => p.id === key);
+    return item && { name: item.name, brand: item.brand, line: 'Sold out', image: item.imgs?.[0]?.url && `${origin}/${item.imgs[0].url}` };
+  }
+  const query = new URLSearchParams({
+    select: 'name,brand,price,size,status,photo_paths', published_at: 'not.is.null',
+    or: `(style_id.eq.${key},id.eq.${key})`, order: 'size_position',
+  });
+  const response = await api(env, `/rest/v1/products?${query}`);
+  if (!response.ok) throw new Error('catalog ' + response.status);
+  const sizes = await response.json();
+  if (!sizes.length) return null;
+  const left = sizes.filter(s => s.status === 'available');
+  const prices = left.map(s => Number(s.price)).filter(Boolean);
+  const low = Math.min(...prices);
+  const line = left.length
+    ? [prices.length && (Math.max(...prices) > low ? 'From ' : '') + peso(low), 'Size ' + left.map(s => s.size).join(', ')].filter(Boolean).join(' · ')
+    : sizes.some(s => s.status === 'reserved') ? 'Reserved' : 'Sold out';
+  const path = sizes[0].photo_paths[0];
+  return { name: sizes[0].name, brand: sizes[0].brand, line, path, image: path && `${origin}/p/${key}/photo?v=${encodeURIComponent(path.slice(-14))}` };
+}
+
+async function photo(env, path) {
+  const safe = path.split('/').map(encodeURIComponent).join('/');
+  const signed = await api(env, `/storage/v1/object/sign/product-photos/${safe}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"expiresIn":60}',
+  });
+  if (!signed.ok) return new Response('Not found', { status: 404 });
+  const file = await fetch(env.SUPABASE_URL + '/storage/v1' + (await signed.json()).signedURL);
+  if (!file.ok) return new Response('Not found', { status: 404 });
+  return new Response(file.body, { headers: {
+    'Content-Type': file.headers.get('Content-Type') || 'image/webp', 'Cache-Control': 'public, max-age=86400',
+  } });
+}
+
+function page(origin, key, size, product) {
+  const title = esc([product.brand, product.name].filter(Boolean).join(' '));
+  const shop = `/#item/${key}${size ? '/' + size : ''}`;
+  const image = esc(product.image || `${origin}/assets/logo/LOGO.png`);
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} · Drift &amp; Flip</title>
+<meta name="description" content="${esc(product.line)}">
+<meta property="og:type" content="product"><meta property="og:site_name" content="Drift &amp; Flip">
+<meta property="og:title" content="${title}"><meta property="og:description" content="${esc(product.line)}">
+<meta property="og:url" content="${esc(`${origin}/p/${key}`)}"><meta property="og:image" content="${image}">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#000000">
+<style>html{background:#000;color:#ece8df;font:18px system-ui}body{display:grid;place-items:center;min-height:90vh}a{color:inherit}</style>
+<script>location.replace(${JSON.stringify(shop)})</script></head>
+<body><a href="${shop}">View ${title}</a></body></html>`, { headers: {
+    'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300',
+  } });
+}
+
+export default {
+  async fetch(request, env) {
+    const { pathname, origin } = new URL(request.url);
+    const match = pathname.match(PRODUCT);
+    if (!match) return env.ASSETS.fetch(request);
+    const [, key, extra] = match;
+    try {
+      const product = await findProduct(env, origin, key);
+      if (!product) return Response.redirect(origin + '/', 302);
+      if (extra === 'photo') return product.path ? await photo(env, product.path) : new Response('Not found', { status: 404 });
+      return page(origin, key, extra, product);
+    } catch {                                  // catalog unreachable: still get people to the shop
+      return extra === 'photo' ? new Response('Unavailable', { status: 503 }) : Response.redirect(`${origin}/#item/${key}`, 302);
+    }
+  },
+};

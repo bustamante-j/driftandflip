@@ -1,6 +1,6 @@
 // Publish the public site files to Cloudflare (driftandflip.store):  node scripts/deploy.mjs [--dry]
 import { execSync } from 'node:child_process';
-import { cpSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,9 +16,14 @@ writeFileSync(join(site, '_headers'), `/assets/*
   X-Frame-Options: DENY
   X-Robots-Tag: noindex
 `);
+cpSync(join(root, 'worker/index.js'), join(work, 'worker.js'));
+const catalog = readFileSync(join(root, 'catalog.js'), 'utf8');
+const setting = name => catalog.match(new RegExp(`${name} = '([^']+)'`))[1];
 writeFileSync(join(work, 'wrangler.json'), JSON.stringify({
   name: 'driftandflip', compatibility_date: '2026-12-01', workers_dev: false, preview_urls: false,
-  assets: { directory: './site' },
+  main: './worker.js',
+  assets: { directory: './site', binding: 'ASSETS' },
+  vars: { SUPABASE_URL: setting('SUPABASE_URL'), SUPABASE_KEY: setting('SUPABASE_KEY') },   // public key
   routes: ['driftandflip.store', 'www.driftandflip.store'].map(pattern => ({ pattern, custom_domain: true })),
 }));
 console.log('Prepared', site);
