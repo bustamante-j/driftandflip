@@ -41,7 +41,11 @@ button:disabled, select:disabled { opacity: .54; cursor: default; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px max(16px, calc((100% - 940px) / 2));
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--background);
+  padding: calc(10px + env(safe-area-inset-top)) max(16px, calc((100% - 940px) / 2)) 10px;
   border-bottom: 1px solid var(--border);
 }
 .wordmark { font: bold clamp(20px, 4vw, 26px)/1.1 Georgia, serif; text-decoration: none; }
@@ -100,4 +104,27 @@ input::file-selector-button { padding: 7px 12px; margin-right: 10px; border: 0; 
   .field-grid { grid-template-columns: 1fr; }
   .product-row { grid-template-columns: 1fr; }
   .row-actions select { max-width: 160px; }
+}
+
+/* app */
+.wordmark small { font: 600 .8125rem/1 system-ui, sans-serif; color: var(--muted); }
+.header-actions button { font-weight: 600; }
+.offline { padding: 10px 16px; text-align: center; background: #3a2a12; color: #ffe2b0; }
+.list-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 28px; color: var(--muted); }
+#install-help { width: min(92vw, 420px); padding: 22px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); }
+#install-help::backdrop { background: rgb(0 0 0 / .7); }
+#install-steps { display: grid; gap: 10px; padding-left: 22px; margin-bottom: 20px; list-style: decimal; }
+#install-close { width: 100%; }
+body { overscroll-behavior-y: contain; padding-bottom: env(safe-area-inset-bottom); }
+@media (max-width: 640px) {
+  h1 { font-size: 34px; }
+  main { padding-top: 24px; }
+  #products-panel { padding-bottom: 76px; }
+  #new-product {
+    position: fixed;
+    z-index: 4;
+    inset: auto 16px calc(14px + env(safe-area-inset-bottom));
+    min-height: 54px;
+    box-shadow: 0 8px 30px rgb(0 0 0 / .6);
+  }
 }

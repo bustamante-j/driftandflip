@@ -1,0 +1,19 @@
+{
+  "id": "/admin/",
+  "name": "Drift & Flip Admin",
+  "short_name": "D&F Admin",
+  "description": "Add and manage Drift & Flip products.",
+  "start_url": "/admin/",
+  "scope": "/admin/",
+  "display": "standalone",
+  "background_color": "#101010",
+  "theme_color": "#101010",
+  "icons": [
+    { "src": "/admin/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/admin/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/admin/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Add product", "url": "/admin/?new", "icons": [{ "src": "/admin/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
