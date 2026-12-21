@@ -66,10 +66,11 @@
       <button id="back-to-products" class="quiet back" type="button">← Products</button>
       <h1 id="editor-title" tabindex="-1">Add product</h1>
       <form id="product-form">
+        <p class="muted required-note"><span class="req" aria-hidden="true">*</span> Required to publish. Drafts only need a name, brand, and category.</p>
         <fieldset id="editor-fields">
           <section class="form-section" aria-labelledby="photos-title">
-            <h2 id="photos-title">Photos</h2>
-            <p class="muted" id="photo-help">Choose JPG, PNG, or WebP photos. The first photo is the cover.</p>
+            <h2 id="photos-title">Photos <span class="req" aria-hidden="true">*</span></h2>
+            <p class="muted" id="photo-help">Add at least one JPG, PNG, or WebP photo to publish. The first photo is the cover.</p>
             <input id="photo-input" type="file" multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-label="Choose product photos" aria-describedby="photo-help">
             <p id="photo-message" class="feedback" role="status"></p>
             <ol id="photo-list" class="photo-list"></ol>
@@ -77,9 +78,9 @@
           <section class="form-section" aria-labelledby="details-title">
             <h2 id="details-title">Product details</h2>
             <div class="field-grid">
-              <label>Name<input name="name" required></label>
-              <label>Brand<input name="brand" required></label>
-              <label>Category
+              <label><span>Name <span class="req" aria-hidden="true">*</span></span><input name="name" required></label>
+              <label><span>Brand <span class="req" aria-hidden="true">*</span></span><input name="brand" required></label>
+              <label><span>Category <span class="req" aria-hidden="true">*</span></span>
                 <select name="category" required>
                   <option value="">Choose a category</option>
                   <option value="shirts">Shirts</option>
@@ -140,7 +141,7 @@
     <fieldset class="size-row">
       <legend></legend>
       <div class="field-grid">
-        <label>Size<input name="size" placeholder="e.g. L, 32, OS"></label>
+        <label><span>Size <span class="req req-size" aria-hidden="true">*</span></span><input name="size" placeholder="e.g. L, 32, OS"></label>
         <label>Status
           <select name="status">
             <option value="available">Available</option>
@@ -148,8 +149,8 @@
             <option value="sold">Sold</option>
           </select>
         </label>
-        <label>Price (₱)<input name="price" type="number" min="0.01" max="99999999.99" step="0.01" inputmode="decimal"></label>
-        <label>Condition
+        <label><span>Price (₱) <span class="req req-sale" aria-hidden="true">*</span></span><input name="price" type="number" min="0.01" max="99999999.99" step="0.01" inputmode="decimal"></label>
+        <label><span>Condition <span class="req req-sale" aria-hidden="true">*</span></span>
           <select name="condition">
             <option value="">Choose a condition</option>
             <option value="DS">DS · Brand new</option>

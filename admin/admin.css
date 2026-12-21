@@ -147,3 +147,9 @@ body { overscroll-behavior-y: contain; padding-bottom: env(safe-area-inset-botto
 .danger:hover { border-color: var(--error); }
 .danger-solid { border-color: var(--error); background: var(--error); color: #1a0c0a; font-weight: 700; }
 .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+
+.req { color: var(--error); font-weight: 700; }
+.required-note { margin-top: 12px; }
+/* a sold piece can be listed without its sale details */
+.size-row:has(option[value="sold"]:checked) .req-sale,
+.size-row:only-child:has(option[value="sold"]:checked) .req-size { display: none; }
