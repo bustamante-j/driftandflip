@@ -151,3 +151,10 @@ body { overscroll-behavior-y: contain; padding-bottom: env(safe-area-inset-botto
 /* a sold piece can be listed without its sale details */
 .size-row:has(option[value="sold"]:checked) .req-sale,
 .size-row:only-child:has(option[value="sold"]:checked) .req-size { display: none; }
+
+.mark-sold { border-color: var(--muted); font-weight: 600; }
+.is-sold .product-thumb img { filter: grayscale(1) brightness(.6); }
+@media (max-width: 480px) {
+  .row-actions { flex-wrap: wrap; }
+  .row-actions .mark-sold { flex: 1 1 100%; }
+}

@@ -42,7 +42,9 @@ function renderList(products) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(product);
   }
-  list.replaceChildren(...[...groups.values()].map(sizes => {
+  const isSold = sizes => sizes.every(size => size.status === 'sold');
+  const ordered = [...groups.values()].sort((a, b) => isSold(a) - isSold(b));   // sold pieces go last
+  list.replaceChildren(...ordered.map(sizes => {
     sizes.sort((a, b) => a.size_position - b.size_position);
     const product = sizes[0];
     const row = $('#product-row').content.firstElementChild.cloneNode(true);
@@ -50,7 +52,20 @@ function renderList(products) {
     const details = sizes.length > 1
       ? [product.brand, sizes.map(size => `${size.size} (${statuses[size.status]})`).join(', ')]
       : [product.brand, product.size, product.price == null ? '' : currency.format(product.price)];
-    if (!sizes.some(size => size.published_at)) details.unshift('Draft');
+    const published = sizes.some(size => size.published_at);
+    const sold = isSold(sizes);
+    if (!published) details.unshift('Draft');
+    else if (sold) details.unshift('Sold · in the Archive');
+    row.classList.toggle('is-sold', published && sold);
+    const mark = row.querySelector('[data-action="sold"]');
+    mark.hidden = !published;
+    mark.textContent = sold ? 'Put back on sale' : 'Mark as sold';
+    mark.setAttribute('aria-label', `${mark.textContent}: ${product.name}`);
+    mark.addEventListener('click', () => {
+      if (!sold) markSold(sizes);
+      else if (sizes.length === 1) changeStatus(product, 'available');
+      else openEditor(sizes);   // choose which sizes are back
+    });
     row.querySelector('small').textContent = details.filter(Boolean).join(' · ');
     const status = row.querySelector('select');
     status.value = product.status;
@@ -365,6 +380,29 @@ async function changeStatus(product, status) {
     }
   } catch (error) {
     notice = error.message;
+    failed = true;
+  }
+  await showProducts(notice, failed, true);
+}
+
+async function markSold(sizes) {
+  const { name } = sizes[0];
+  if (sizes.length > 1 && !confirm(`Mark every size of “${name}” as sold? To mark just one size, use Edit.`)) return;
+  const id = sizes[0].style_id || sizes[0].id;
+  assignBusy(listPanel, true);
+  message('#list-message', 'Marking as sold…');
+  let notice = `“${name}” is sold and now shows in the Archive.`;
+  let failed = false;
+  try {
+    const { error } = await client.from('products').update({ status: 'sold' })
+      .or(`style_id.eq.${id},and(style_id.is.null,id.eq.${id})`).neq('status', 'sold').select('id');
+    // Confirm the result, in case the response was lost or a size was added elsewhere.
+    const current = await styleRows(id);
+    if (current.error || !current.data.length || current.data.some(size => size.status !== 'sold')) {
+      throw error || current.error || new Error('Still for sale');
+    }
+  } catch {
+    notice = `Couldn’t confirm that “${name}” was marked as sold. Check it below and try again.`;
     failed = true;
   }
   await showProducts(notice, failed, true);
