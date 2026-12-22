@@ -126,11 +126,11 @@ html.has-cursor.modal-open :is(input,textarea){cursor:text!important}
 /* ============================================================
    HERO
    ============================================================ */
-.hero{position:relative;height:100dvh;min-height:520px;display:grid;place-items:center;overflow:hidden;background:#000}
+.hero{position:relative;height:100dvh;min-height:520px;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;overflow:hidden;background:#000}
 #stars{position:absolute;inset:0;width:100%;height:100%}
 .hero-glow{position:absolute;left:0;top:0;width:70vmax;height:70vmax;margin:-35vmax 0 0 -35vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.09),rgba(255,255,255,.03) 45%,transparent 70%);pointer-events:none;opacity:0}
 /* hero: 3D cross (centerpiece) + ring, title underneath */
-.hero-stage{--stage:min(52dvh, calc(100vw - 24px), 600px);position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;margin-top:clamp(36px,5dvh,64px)}
+.hero-stage{--stage:min(52dvh, calc(100vw - 24px), 600px);position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;width:100%;margin-top:clamp(36px,5dvh,64px)}
 .hero-cross{position:relative;width:var(--stage);height:var(--stage);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cross-poster{position:absolute;left:50%;top:7.5%;height:85%;width:auto;translate:-50% 0;user-select:none;-webkit-user-drag:none;pointer-events:none;transition:opacity 1.2s var(--ease-out)}
 .hero-cross:not(.is-3d) .cross-poster{animation:crossFloat 7s ease-in-out infinite}
@@ -163,10 +163,10 @@ html.has-cursor.modal-open :is(input,textarea){cursor:text!important}
    SECTION HEAD
    ============================================================ */
 section{position:relative}
-.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:0 var(--gutter);margin-bottom:clamp(28px,4vw,56px)}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:0 var(--gutter);margin-bottom:clamp(28px,4vw,56px)}
 .sec-title{font-size:clamp(72px,14vw,220px);padding-bottom:.08em}
 .sec-title .char{padding:0 .02em}
-.sec-count{color:var(--muted);padding-bottom:1.2em;white-space:nowrap}
+.sec-count{color:var(--muted);white-space:nowrap}
 
 /* ============================================================
    SHOP
@@ -263,8 +263,8 @@ section{position:relative}
 .how{padding:clamp(44px,6vw,90px) var(--gutter);border-top:1px solid var(--line)}
 .how-title{font-size:clamp(40px,5vw,72px);line-height:1.1;margin-bottom:clamp(20px,3vw,40px)}
 .how-list{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,48px)}
-.how-list li{display:flex;gap:18px;align-items:flex-start}
-.how-n{font-size:52px;line-height:1;min-width:.7em;margin-top:-12px}
+.how-list li{display:flex;gap:14px;align-items:baseline}
+.how-n{font-size:52px;line-height:1;min-width:.6em}
 .how-list h3{font:800 18px/1.25 var(--f-wide);text-transform:uppercase}
 .how-list p{margin-top:4px;color:var(--muted);line-height:1.5}
 
@@ -523,19 +523,19 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
   .sec-head{margin-bottom:18px;gap:12px}
   .sec-title{font-size:clamp(56px,17vw,80px)}
   .shop .sec-title{font-size:clamp(56px,17vw,80px)}
-  .sec-count{padding-bottom:.9em;font-size:12px}
+  .sec-count{font-size:12px}
   .shop{padding:28px 0 48px}
   .toolbar{gap:12px;margin-bottom:20px}
-  .toolbar .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--gutter) * -1);padding:2px var(--gutter);width:calc(100% + var(--gutter) * 2);scroll-snap-type:x proximity}
+  .toolbar .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--gutter) * -1);padding:2px var(--gutter);width:calc(100% + var(--gutter) * 2);scroll-snap-type:x proximity;scroll-padding-inline:var(--gutter)}
   .toolbar .filters::-webkit-scrollbar{display:none}
   .filter{flex-shrink:0;min-height:42px;padding:0 16px;scroll-snap-align:start}
   .grid{gap:22px 12px}
   .card-info{grid-template-columns:1fr;gap:3px;padding-top:10px}
   .card-name{font-size:14.5px}
   .card-info .price{font-size:15px;margin-top:2px}
-  .card-badges{left:8px;top:8px;gap:4px}
+  .card-badges{left:8px;top:8px;height:40px;align-items:center;gap:4px}
   .card-tag,.badge-new{padding:3px 6px;font-size:11px}
-  .card-add{right:6px;top:6px;width:40px;height:40px;padding:0;justify-content:center}
+  .card-add{right:8px;top:8px;width:40px;height:40px;padding:0;justify-content:center}
   .card-add span{display:none}
   .card-add svg{width:18px;height:18px}
   .how-list{grid-template-columns:1fr}
