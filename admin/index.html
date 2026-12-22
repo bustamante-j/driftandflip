@@ -54,9 +54,47 @@
         <h1 id="products-title" tabindex="-1">Products</h1>
         <button id="new-product" class="primary" type="button">Add product</button>
       </div>
+      <div class="list-tools" id="list-tools" hidden>
+        <label class="search">
+          <span class="visually-hidden">Search products</span>
+          <input id="list-search" type="search" placeholder="Search name or brand" autocomplete="off" enterkeyhint="search">
+        </label>
+        <div class="status-tabs" id="status-tabs" role="group" aria-label="Show">
+          <button type="button" data-status="all" aria-pressed="true">All <b></b></button>
+          <button type="button" data-status="available" aria-pressed="false">For sale <b></b></button>
+          <button type="button" data-status="reserved" aria-pressed="false">Reserved <b></b></button>
+          <button type="button" data-status="draft" aria-pressed="false">Drafts <b></b></button>
+          <button type="button" data-status="sold" aria-pressed="false">Sold <b></b></button>
+        </div>
+        <div class="tool-row">
+          <label><span class="visually-hidden">Type</span>
+            <select id="list-category">
+              <option value="all">All types</option>
+              <option value="shirts">Shirts</option>
+              <option value="shorts">Shorts</option>
+              <option value="hats">Hats</option>
+              <option value="earrings">Earrings</option>
+            </select>
+          </label>
+          <label><span class="visually-hidden">Sort</span>
+            <select id="list-sort">
+              <option value="new">Newest first</option>
+              <option value="old">Oldest first</option>
+              <option value="name">Name A–Z</option>
+              <option value="price-low">Price: low to high</option>
+              <option value="price-high">Price: high to low</option>
+            </select>
+          </label>
+        </div>
+        <p class="list-count muted" id="list-count" aria-live="polite"></p>
+      </div>
       <p id="list-message" class="feedback" role="status"></p>
       <button id="list-retry" type="button" hidden>Reload products</button>
       <ul id="product-list" class="product-list"></ul>
+      <div class="list-empty" id="list-empty" hidden>
+        <p>No products match.</p>
+        <button id="clear-filters" type="button">Show all products</button>
+      </div>
       <div class="list-footer">
         <button id="refresh-products" class="quiet" type="button">Refresh list</button>
         <a class="quiet" href="../#shop" target="_blank" rel="noopener">View website ↗</a>
@@ -126,7 +164,12 @@
   <template id="product-row">
     <li class="product-row">
       <span class="product-thumb"><img width="72" height="90" alt="" loading="lazy" decoding="async" hidden></span>
-      <span class="product-text"><strong></strong><small></small></span>
+      <span class="product-text">
+        <span class="badge"></span>
+        <strong></strong>
+        <span class="product-meta"></span>
+        <span class="product-price"></span>
+      </span>
       <div class="row-actions">
         <button type="button" data-action="sold" class="mark-sold" hidden>Mark as sold</button>
         <select>

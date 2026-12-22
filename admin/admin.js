@@ -35,6 +35,20 @@ function assignBusy(panel, busy) {
   }
 }
 
+/* ---- product list: one row per piece (all its sizes), with search, filters and sorting ---- */
+const categories = { shirts: 'Shirts', shorts: 'Shorts', hats: 'Hats', earrings: 'Earrings' };
+const badges = { available: 'For sale', reserved: 'Reserved', sold: 'Sold · in the Archive', draft: 'Draft · not on the website' };
+const view = { status: 'all', category: 'all', sort: 'new', search: '' };
+let pieces = [];
+
+// One state per piece: a draft is never on the website; otherwise the best size wins.
+function pieceState(sizes) {
+  if (!sizes.some(size => size.published_at)) return 'draft';
+  if (sizes.some(size => size.status === 'available')) return 'available';
+  if (sizes.some(size => size.status === 'reserved')) return 'reserved';
+  return 'sold';
+}
+
 function renderList(products) {
   const groups = new Map();
   for (const product of products) {
@@ -42,67 +56,148 @@ function renderList(products) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(product);
   }
-  const isSold = sizes => sizes.every(size => size.status === 'sold');
-  const ordered = [...groups.values()].sort((a, b) => isSold(a) - isSold(b));   // sold pieces go last
-  list.replaceChildren(...ordered.map(sizes => {
+  pieces = [...groups.values()].map(sizes => {
     sizes.sort((a, b) => a.size_position - b.size_position);
-    const product = sizes[0];
-    const row = $('#product-row').content.firstElementChild.cloneNode(true);
-    row.querySelector('strong').textContent = product.name;
-    const details = sizes.length > 1
-      ? [product.brand, sizes.map(size => `${size.size} (${statuses[size.status]})`).join(', ')]
-      : [product.brand, product.size, product.price == null ? '' : currency.format(product.price)];
-    const published = sizes.some(size => size.published_at);
-    const sold = isSold(sizes);
-    if (!published) details.unshift('Draft');
-    else if (sold) details.unshift('Sold · in the Archive');
-    row.classList.toggle('is-sold', published && sold);
-    const mark = row.querySelector('[data-action="sold"]');
-    mark.hidden = !published;
-    mark.textContent = sold ? 'Put back on sale' : 'Mark as sold';
-    mark.setAttribute('aria-label', `${mark.textContent}: ${product.name}`);
-    mark.addEventListener('click', () => {
-      if (!sold) markSold(sizes);
-      else if (sizes.length === 1) changeStatus(product, 'available');
-      else openEditor(sizes);   // choose which sizes are back
-    });
-    row.querySelector('small').textContent = details.filter(Boolean).join(' · ');
-    const status = row.querySelector('select');
-    status.value = product.status;
-    status.hidden = sizes.length > 1 || !product.published_at;
-    status.setAttribute('aria-label', `Status for ${product.name}`);
-    status.addEventListener('change', () => changeStatus(product, status.value));
-    const edit = row.querySelector('[data-action="edit"]');
-    edit.setAttribute('aria-label', `Edit ${product.name}`);
-    edit.addEventListener('click', () => openEditor(sizes));
-    const remove = row.querySelector('[data-action="delete"]');
-    remove.setAttribute('aria-label', `Delete ${product.name}`);
-    remove.addEventListener('click', () => deleteProduct(sizes));
-    row.dataset.cover = product.photo_paths[0] || '';
-    return row;
-  }));
+    const prices = sizes.map(size => size.price).filter(price => price != null).map(Number);
+    return {
+      sizes, state: pieceState(sizes),
+      text: `${sizes[0].name} ${sizes[0].brand}`.toLowerCase(),
+      created: Math.min(...sizes.map(size => Date.parse(size.created_at) || 0)),
+      price: prices.length ? Math.min(...prices) : null,
+    };
+  });
+  $('#list-tools').hidden = !pieces.length;
+  applyView();
+}
+
+function applyView() {
+  const counts = { all: 0, available: 0, reserved: 0, draft: 0, sold: 0 };
+  const words = view.search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matching = pieces.filter(piece =>
+    (view.category === 'all' || piece.sizes[0].category === view.category)
+    && words.every(word => piece.text.includes(word)));
+  for (const piece of matching) { counts.all++; counts[piece.state]++; }
+  for (const tab of document.querySelectorAll('#status-tabs button')) {
+    tab.querySelector('b').textContent = counts[tab.dataset.status];
+    tab.setAttribute('aria-pressed', String(tab.dataset.status === view.status));
+  }
+  const shown = matching.filter(piece => view.status === 'all' || piece.state === view.status);
+  const order = { available: 0, reserved: 1, draft: 2, sold: 3 };
+  const noPrice = view.sort === 'price-high' ? -Infinity : Infinity;
+  const compare = {
+    new: (a, b) => b.created - a.created,
+    old: (a, b) => a.created - b.created,
+    name: (a, b) => a.sizes[0].name.localeCompare(b.sizes[0].name),
+    'price-low': (a, b) => (a.price ?? noPrice) - (b.price ?? noPrice),
+    'price-high': (a, b) => (b.price ?? noPrice) - (a.price ?? noPrice),
+  }[view.sort];
+  // In "All", pieces for sale come first and sold ones last; the chosen sort applies within each.
+  shown.sort((a, b) => (view.status === 'all' ? order[a.state] - order[b.state] : 0) || compare(a, b));
+  list.replaceChildren(...shown.map(piece => productRow(piece)));
+  const filtered = shown.length !== pieces.length;
+  $('#list-count').textContent = pieces.length
+    ? (filtered ? `Showing ${shown.length} of ${pieces.length} products` : `${pieces.length} product${pieces.length === 1 ? '' : 's'}`)
+    : '';
+  $('#list-empty').hidden = !(pieces.length && !shown.length);
   loadCovers([...list.children].filter(row => row.dataset.cover));
 }
 
+function productRow({ sizes, state }) {
+  const product = sizes[0];
+  const row = $('#product-row').content.firstElementChild.cloneNode(true);
+  row.querySelector('strong').textContent = product.name;
+  const badge = row.querySelector('.badge');
+  badge.textContent = badges[state];
+  badge.dataset.state = state;
+  const sizeText = sizes.length > 1
+    ? `Sizes ${sizes.map(size => size.status === 'available' ? size.size : `${size.size} (${statuses[size.status].toLowerCase()})`).join(', ')}`
+    : (product.size ? `Size ${product.size}` : '');
+  row.querySelector('.product-meta').textContent = [product.brand, categories[product.category], sizeText].filter(Boolean).join(' · ');
+  const prices = [...new Set(sizes.map(size => size.price).filter(price => price != null).map(Number))].sort((a, b) => a - b);
+  row.querySelector('.product-price').textContent = !prices.length ? ''
+    : prices.length === 1 ? currency.format(prices[0]) : `${currency.format(prices[0])} – ${currency.format(prices.at(-1))}`;
+  const published = state !== 'draft';
+  const sold = state === 'sold';
+  row.classList.toggle('is-sold', sold);
+  row.classList.toggle('is-draft', !published);
+  const mark = row.querySelector('[data-action="sold"]');
+  mark.hidden = !published;
+  mark.textContent = sold ? 'Put back on sale' : 'Mark as sold';
+  mark.setAttribute('aria-label', `${mark.textContent}: ${product.name}`);
+  mark.addEventListener('click', () => {
+    if (!sold) markSold(sizes);
+    else if (sizes.length === 1) changeStatus(product, 'available');
+    else openEditor(sizes);   // choose which sizes are back
+  });
+  const status = row.querySelector('select');
+  status.value = product.status;
+  status.hidden = sizes.length > 1 || !published;
+  status.setAttribute('aria-label', `Status for ${product.name}`);
+  status.addEventListener('change', () => changeStatus(product, status.value));
+  const edit = row.querySelector('[data-action="edit"]');
+  edit.setAttribute('aria-label', `Edit ${product.name}`);
+  edit.addEventListener('click', () => openEditor(sizes));
+  // Tapping the photo or the name opens the product too.
+  for (const part of row.querySelectorAll('.product-thumb, .product-text')) part.addEventListener('click', () => edit.click());
+  const remove = row.querySelector('[data-action="delete"]');
+  remove.setAttribute('aria-label', `Delete ${product.name}`);
+  remove.addEventListener('click', () => deleteProduct(sizes));
+  row.dataset.cover = product.photo_paths[0] || '';
+  return row;
+}
+
 // Covers arrive after the list, so slow photos never hold it up.
+// Signed links are kept for a while, so changing filters doesn't fetch them again.
+const coverUrls = new Map();
+const coverLife = (PHOTO_URL_SECONDS - 300) * 1000;
+function showCover(row, url) {
+  const img = row.querySelector('.product-thumb img');
+  img.addEventListener('error', () => { img.hidden = true; });
+  img.src = url;
+  img.hidden = false;
+}
 async function loadCovers(rows) {
-  for (let i = 0; i < rows.length; i += pageSize) {
-    const batch = rows.slice(i, i + pageSize);
+  const now = Date.now();
+  const missing = [];
+  for (const row of rows) {
+    const cached = coverUrls.get(row.dataset.cover);
+    if (cached && cached.until > now) showCover(row, cached.url);
+    else missing.push(row);
+  }
+  for (let i = 0; i < missing.length; i += pageSize) {
+    const batch = missing.slice(i, i + pageSize);
     try {
-      const { data, error } = await bucket.createSignedUrls(batch.map(row => row.dataset.cover), PHOTO_URL_SECONDS);
+      const { data, error } = await bucket.createSignedUrls([...new Set(batch.map(row => row.dataset.cover))], PHOTO_URL_SECONDS);
       if (error) throw error;
-      const urls = new Map(data.map(photo => [photo.path, photo.signedUrl]));
+      for (const photo of data) if (photo.signedUrl) coverUrls.set(photo.path, { url: photo.signedUrl, until: now + coverLife });
       for (const row of batch) {
-        const url = urls.get(row.dataset.cover);
-        if (!url) continue;
-        const img = row.querySelector('.product-thumb img');
-        img.addEventListener('error', () => { img.hidden = true; });
-        img.src = url;
-        img.hidden = false;
+        const cached = coverUrls.get(row.dataset.cover);
+        if (cached && row.isConnected) showCover(row, cached.url);
       }
     } catch { /* The placeholder stays in place. */ }
   }
 }
+
+// Filters stay as they are while the owner edits a product and comes back.
+let searchTimer;
+$('#list-search').addEventListener('input', event => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { view.search = event.target.value; applyView(); }, 150);
+});
+$('#status-tabs').addEventListener('click', event => {
+  const tab = event.target.closest('button[data-status]');
+  if (!tab) return;
+  view.status = tab.dataset.status;
+  applyView();
+});
+$('#list-category').addEventListener('change', event => { view.category = event.target.value; applyView(); });
+$('#list-sort').addEventListener('change', event => { view.sort = event.target.value; applyView(); });
+$('#clear-filters').addEventListener('click', () => {
+  Object.assign(view, { status: 'all', category: 'all', search: '' });
+  $('#list-search').value = '';
+  $('#list-category').value = 'all';
+  applyView();
+});
 
 async function showProducts(notice = '', noticeIsError = false, focus = false) {
   if (!authenticated) return;
@@ -111,6 +206,7 @@ async function showProducts(notice = '', noticeIsError = false, focus = false) {
   if (focus) $('#products-title').focus();
   assignBusy(listPanel, true);
   list.replaceChildren();
+  $('#list-empty').hidden = true;
   $('#list-retry').hidden = true;
   message('#list-message', 'Loading products…');
   try {
@@ -127,6 +223,7 @@ async function showProducts(notice = '', noticeIsError = false, focus = false) {
     message('#list-message', notice || (products.length ? '' : 'No products yet. Add your first piece.'), noticeIsError);
   } catch {
     if (!authenticated) return;
+    $('#list-tools').hidden = true;
     $('#list-retry').hidden = false;
     message('#list-message', [notice, 'Couldn’t load products. Reload to try again.'].filter(Boolean).join(' '), true);
   } finally {
@@ -555,6 +652,7 @@ function start() {
       authenticated = false;
       releaseEditor();
       list.replaceChildren();
+      pieces = [];
       listPanel.hidden = true;
       editorPanel.hidden = true;
     },
