@@ -699,7 +699,7 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
     <h2 id="how-title" class="how-title goth chrome">How to order</h2>
     <ol class="how-list">
       <li><span class="how-n goth chrome" aria-hidden="true">1</span><div><h3>Pick your piece</h3><p>Choose your size and add it to your order.</p></div></li>
-      <li><span class="how-n goth chrome" aria-hidden="true">2</span><div><h3>Send your receipt</h3><p>Fill in your details, then send us the receipt on Messenger.</p></div></li>
+      <li><span class="how-n goth chrome" aria-hidden="true">2</span><div><h3>Send it on Messenger</h3><p>Fill in your details, tap Send order on Messenger, then tap Send.</p></div></li>
       <li><span class="how-n goth chrome" aria-hidden="true">3</span><div><h3>Pay and get it</h3><p>We confirm, you pay, then meet up, pick up, or get it delivered.</p></div></li>
     </ol>
   </section>
@@ -789,7 +789,7 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
     <ol class="bag-steps mono" aria-label="Steps">
       <li data-step="order" class="is-on" aria-current="step">Order</li>
       <li data-step="review">Review</li>
-      <li data-step="receipt">Receipt</li>
+      <li data-step="receipt">Send</li>
     </ol>
 
     <!-- step 1 -->
@@ -858,7 +858,7 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
       </div>
       <div class="bag-foot">
         <button class="btn btn-primary btn-shine btn-block" type="button" id="bag-generate" data-cursor="link">
-          <span class="spin" aria-hidden="true"></span><span class="btn-label">Generate receipt</span>
+          <span class="spin" aria-hidden="true"></span><span class="btn-label">Confirm order</span>
         </button>
         <button class="link-btn" type="button" id="review-back">← Edit order</button>
       </div>
@@ -867,26 +867,24 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
     <!-- step 3 -->
     <div class="bag-view" data-view="receipt" hidden>
       <div class="bag-body">
-        <h3 class="goth chrome order-heading" id="rc-title" tabindex="-1">Your receipt is ready</h3>
-        <p class="order-caption rc-help">Download the PNG, then open Messenger and attach it to your chat with Drift &amp; Flip. Wait for our confirmation before paying.</p>
+        <h3 class="goth chrome order-heading" id="rc-title" tabindex="-1">Almost done</h3>
+        <p class="order-caption rc-help">Tap the button below. Messenger opens with your order already typed. Just tap <strong>Send</strong>. Pay only after we confirm.</p>
         <p class="order-caption" id="rc-reference"></p>
         <details class="rc-preview" id="rc-preview">
           <summary>Preview receipt</summary>
           <img id="rc-img" alt="Order summary · Payment pending">
         </details>
         <div class="rc-fallback" id="rc-fallback" hidden>
-          <label for="rc-text">Copy this order text and paste it into Messenger</label>
+          <label for="rc-text">If Messenger opened empty, copy this text and send it to us</label>
           <textarea id="rc-text" readonly></textarea>
         </div>
       </div>
       <div class="bag-foot">
-        <a class="btn btn-primary btn-shine btn-block" id="rc-download" download data-cursor="link"><svg aria-hidden="true"><use href="#i-download"/></svg>Download receipt</a>
-        <a class="btn btn-ghost btn-block" id="rc-chat" target="_blank" rel="noopener" data-cursor="link"><svg aria-hidden="true"><use href="#i-send"/></svg>Open Messenger</a>
+        <a class="btn btn-primary btn-shine btn-block" id="rc-chat" target="_blank" rel="noopener" data-cursor="link"><svg aria-hidden="true"><use href="#i-send"/></svg>Send order on Messenger</a>
         <p class="order-caption" id="rc-hint" role="status" hidden></p>
         <div class="rc-links">
           <button class="link-btn" type="button" id="rc-back">← Edit order</button>
-          <a class="link-btn" id="rc-open" target="_blank" rel="noopener">Open PNG ↗</a>
-          <button class="link-btn" type="button" id="rc-copy">Copy order text</button>
+          <a class="link-btn" id="rc-download" download>Save receipt picture</a>
         </div>
       </div>
     </div>
@@ -2068,7 +2066,7 @@ const CONFIG = {
       const button = $('#bag-generate');
       button.disabled = busy;
       button.classList.toggle('is-busy', busy);
-      $('.btn-label', button).textContent = busy ? 'Checking your items…' : 'Generate receipt';
+      $('.btn-label', button).textContent = busy ? 'Checking your items…' : 'Confirm order';
     }
     function applyLatestItems(order, rows) {
       const fresh = new Map(rows.map(row => [row.id, row]));
@@ -2130,14 +2128,14 @@ const CONFIG = {
           return;
         }
         const finalOrder = numberOrder(snapshot);
-        $('.btn-label', $('#bag-generate')).textContent = 'Generating receipt…';
+        $('.btn-label', $('#bag-generate')).textContent = 'Preparing your order…';
         const blob = await drawReceipt(finalOrder);
         if (isCurrent()) showReceipt(finalOrder, blob);
       } catch {
         if (!isCurrent()) return;
         const notice = $('#review-notice');
         notice.textContent = refreshed
-          ? 'The receipt couldn’t be generated. Try again.'
+          ? 'Something went wrong. Try again.'
           : 'We couldn’t verify prices and stock right now. Your order is still here. Try again.';
         notice.focus();
       } finally {
@@ -2180,6 +2178,7 @@ const CONFIG = {
       `Preferred payment: ${o.payment}`,
       o.notes ? `Notes: ${o.notes}` : null,
     ].filter(l => l !== null).join('\n');
+    const chatText = o => `Hi Drift & Flip! I'd like to order:\n\n${orderText(o)}`;
 
     /* ---- receipt image (canvas → PNG) ---- */
     let logoImg = null;
@@ -2309,7 +2308,7 @@ const CONFIG = {
       }
       rule(y, true); y += 68;
 
-      wrap('Attach this summary in Messenger. Pay after we confirm your order and final amount.', R - P - 80, `italic 500 32px ${SERIF}`)
+      wrap('Pay only after we confirm your order and final amount.', R - P - 80, `italic 500 32px ${SERIF}`)
         .forEach(l => { txt(l, W / 2, y, `italic 500 32px ${SERIF}`, IV, 'center'); y += 40; });
       return y + 42;
     }
@@ -2328,7 +2327,6 @@ const CONFIG = {
       receipt = null;
       $('#rc-img').removeAttribute('src');
       $('#rc-download').removeAttribute('href');
-      $('#rc-open').removeAttribute('href');
       $('#rc-fallback').hidden = true;
       $('#rc-text').value = '';
     }
@@ -2337,9 +2335,10 @@ const CONFIG = {
       const url = URL.createObjectURL(blob);
       receipt = { order, url };
       $('#rc-img').src = url;
-      $('#rc-open').href = url;
       $('#rc-download').href = url;
       $('#rc-download').download = `DriftAndFlip-${order.no}.png`;
+      // m.me ?text= opens the chat with the order typed in; the customer only taps Send.
+      $('#rc-chat').href = `${CONFIG.messenger || CONFIG.facebook}?text=${encodeURIComponent(chatText(order))}`;
       $('#rc-reference').textContent = `${order.no} · Payment pending`;
       $('#rc-preview').open = false;
       receiptHint('');
@@ -2347,23 +2346,23 @@ const CONFIG = {
       $('#rc-title').focus({ preventScroll: true });
     }
     $('#rc-download').addEventListener('click', () => {
-      receiptHint('If your browser doesn’t save the file, open the PNG and save the image.');
+      receiptHint('If the picture doesn’t save, open “Preview receipt”, then press and hold the picture and tap Save.');
     });
-    $('#rc-copy').addEventListener('click', async () => {
+    // Some Messenger versions ignore the typed-in text, so the order is also copied as a backup.
+    $('#rc-chat').addEventListener('click', () => {
       if (!receipt) return;
       const current = receipt;
-      const text = orderText(current.order);
-      try {
-        await navigator.clipboard.writeText(text);
-        if (receipt === current) receiptHint('Order text copied. Paste it into Messenger.');
-      } catch {
+      const text = chatText(current.order);
+      const fallback = () => {
         if (receipt !== current) return;
-        const field = $('#rc-text');
+        $('#rc-text').value = text;
         $('#rc-fallback').hidden = false;
-        field.value = text;
-        field.focus();
-        field.select();
-      }
+        receiptHint('');
+      };
+      if (!navigator.clipboard?.writeText) { fallback(); return; }
+      navigator.clipboard.writeText(text).then(() => {
+        if (receipt === current) receiptHint('If the message in Messenger is empty, press and hold the message box and tap Paste, then Send.');
+      }, fallback);
     });
     $('#rc-back').addEventListener('click', () => showOrder());
     $('#rc-chat').href = CONFIG.messenger || CONFIG.facebook;
