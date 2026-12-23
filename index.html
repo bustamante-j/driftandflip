@@ -1925,7 +1925,8 @@ const CONFIG = {
         b.setAttribute('aria-label', `${on ? 'Remove' : 'Add'} ${name} ${on ? 'from' : 'to'} your order`);
         $('span', b).textContent = on ? 'Added' : 'Add';
       });
-      $$('.size-chip').forEach(b => b.setAttribute('aria-pressed', String(has(b.dataset.id))));
+      // card chips only; the product view's size buttons show the chosen size
+      $$('#grid .size-chip').forEach(b => b.setAttribute('aria-pressed', String(has(b.dataset.id))));
       if (dlg.open) renderBag();
     }
     function bump() {
