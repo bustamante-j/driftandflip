@@ -102,6 +102,8 @@ function applyView() {
   loadCovers([...list.children].filter(row => row.dataset.cover));
 }
 
+const stockLabel = size => size.quantity > 1 ? `${size.size} ×${size.quantity}` : size.size;
+
 function productRow({ sizes, state }) {
   const product = sizes[0];
   const row = $('#product-row').content.firstElementChild.cloneNode(true);
@@ -110,8 +112,8 @@ function productRow({ sizes, state }) {
   badge.textContent = badges[state];
   badge.dataset.state = state;
   const sizeText = sizes.length > 1
-    ? `Sizes ${sizes.map(size => size.status === 'available' ? size.size : `${size.size} (${statuses[size.status].toLowerCase()})`).join(', ')}`
-    : (product.size ? `Size ${product.size}` : '');
+    ? `Sizes ${sizes.map(size => size.status === 'available' ? stockLabel(size) : `${size.size} (${statuses[size.status].toLowerCase()})`).join(', ')}`
+    : (product.size ? `Size ${product.status === 'sold' ? product.size : stockLabel(product)}` : '');
   row.querySelector('.product-meta').textContent = [product.brand, categories[product.category], sizeText].filter(Boolean).join(' · ');
   const prices = [...new Set(sizes.map(size => size.price).filter(price => price != null).map(Number))].sort((a, b) => a - b);
   row.querySelector('.product-price').textContent = !prices.length ? ''
@@ -247,7 +249,7 @@ function labelSizes() {
     const input = row.elements.namedItem('size');
     row.querySelector('legend').textContent = input.value.trim() || `Size ${i + 1}`;
     const remove = row.querySelector('.remove-size');
-    remove.hidden = sizeList.children.length === 1 || Boolean(row.dataset.revision);
+    remove.hidden = sizeList.children.length === 1;   // a piece keeps at least one size; delete the product instead
     remove.setAttribute('aria-label', `Remove size ${i + 1}`);
   });
 }
@@ -263,9 +265,13 @@ function addSize(product = null, id = product?.id || crypto.randomUUID()) {
   }
   row.elements.namedItem('size').addEventListener('input', labelSizes);
   row.querySelector('.remove-size').addEventListener('click', () => {
+    const label = row.elements.namedItem('size').value.trim() || 'This size';
+    // A saved size is deleted when the product is saved; Discard keeps it.
+    if (row.dataset.revision) editor.removed.push({ id: row.dataset.id, revision: Number(row.dataset.revision) });
     row.remove();
     editor.dirty = true;
     labelSizes();
+    message('#editor-message', `${label} removed. Save to confirm, or discard to keep it.`);
     $('#add-size').focus();
   });
   sizeList.append(row);
@@ -303,7 +309,7 @@ async function openEditor(sizes = []) {
     sizes, id: product?.style_id || product?.id || crypto.randomUUID(),
     photos: (product?.photo_paths || []).map(path => ({ path })),
     staged: new Set(), published: sizes.some(size => size.published_at),
-    dirty: false, busy: false,
+    dirty: false, busy: false, removed: [],
   };
   editor = active;
   if (product) {
@@ -423,6 +429,7 @@ function readSizes() {
       size: inputs.size.value.trim() || null,
       status: inputs.status.value,
       price: number('price'),
+      quantity: number('quantity') ?? 1,
       condition: 'DS',   // everything sold is brand new (deadstock); the database expects a value
     };
   });
@@ -433,9 +440,9 @@ const hasListingDetails = product => product.price != null && product.size;
 const styleRows = id => client.from('products').select(fieldsToRead)
   .or(`style_id.eq.${id},and(style_id.is.null,id.eq.${id})`).order('size_position');
 
-async function saveSizes(id, details, sizes, publish) {
+async function saveSizes(id, details, sizes, publish, removed = []) {
   const result = await client.rpc('save_product_sizes', {
-    p_style_id: id, p_details: details, p_sizes: sizes, p_publish: publish,
+    p_style_id: id, p_details: details, p_sizes: sizes, p_publish: publish, p_removed: removed,
   });
   if (!result.error && result.data?.length === sizes.length) return result.data;
 
@@ -571,6 +578,7 @@ async function saveProduct(event) {
   if (!details.name || !details.brand) error = 'Enter a product name and brand.';
   else if (sizes.length > 1 && sizeLabels.length !== sizes.length) error = 'Enter a label for each size.';
   else if (new Set(sizeLabels).size !== sizeLabels.length) error = 'Use a different label for each size.';
+  else if (sizes.some(size => !Number.isInteger(size.quantity) || size.quantity < 1 || size.quantity > 999)) error = 'Enter how many pieces of each size you have (1 to 999).';
   else if (publish && !active.photos.length) error = 'Add at least one photo before publishing.';
   else if (publish && sizes.some(size => size.status !== 'sold' && !hasListingDetails(size))) {
     error = 'Enter a price and size for each available or reserved piece.';
@@ -588,7 +596,7 @@ async function saveProduct(event) {
     if (editor !== active) return;
     message('#editor-message', 'Saving product…');
     details.photo_paths = active.photos.map(photo => photo.path);
-    const saved = await saveSizes(active.id, details, sizes, publish);
+    const saved = await saveSizes(active.id, details, sizes, publish, active.removed);
     if (editor !== active) return;
     const unusedCandidates = [...active.sizes.flatMap(size => size.photo_paths), ...active.staged];
     const cleaned = await removeUnusedPhotos(unusedCandidates, saved[0].photo_paths, active.id).catch(() => false);

@@ -3,12 +3,12 @@ export const SUPABASE_KEY = 'sb_publishable_2L078xJC5-cQoyAXsM_dmA_lX2tVDEi';
 export const PHOTO_BUCKET = 'product-photos';
 export const PRODUCT_FIELDS = [
   'id', 'name', 'brand', 'category', 'price', 'size', 'description', 'status', 'photo_paths',
-  'created_at', 'published_at', 'style_id', 'size_position',
+  'created_at', 'published_at', 'style_id', 'size_position', 'quantity',
 ].join(',');
 export const PHOTO_URL_SECONDS = 60 * 60;
 
 const PAGE_SIZE = 100;
-const ORDER_FIELDS = 'id,name,brand,size,price,status';
+const ORDER_FIELDS = 'id,name,brand,size,price,status,quantity';
 
 async function request(path, options) {
   const response = await fetch(SUPABASE_URL + path, {
@@ -66,6 +66,7 @@ export async function loadPublishedProducts() {
     size: product.size,
     desc: product.description,
     status: product.status,
+    qty: product.quantity ?? 1,
     created: product.published_at,
     imgs: product.photo_paths.flatMap(path => urls.has(path) ? [{ url: urls.get(path) }] : []),
   }));
