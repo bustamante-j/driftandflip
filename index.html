@@ -566,6 +566,7 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }
+/* type sections in the rack: a heading spans the grid before each type */ .grid-head{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:clamp(18px,3vw,36px);border-top:1px solid var(--line);font-weight:400} .grid-head:first-child{padding-top:0;border-top:0} .grid-head-t{font-size:clamp(40px,6vw,72px);line-height:1} .grid-head-n{color:var(--muted);font-size:12px;letter-spacing:.14em}
 /* size buttons in the product view, stock note, bag quantity stepper */
 .m-pick-label{display:block;font:700 12px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
 .m-size-opts{display:flex;flex-wrap:wrap;gap:8px}
@@ -1056,6 +1057,19 @@ const CONFIG = {
     return view.q.split(/\s+/).every(t => hay.includes(t));
   };
   let flipTl = null;
+  // one heading per type, made once and moved into place on each view change
+  function groupHead(grid, cat) {
+    const def = CATS.find(c => c.key === cat);
+    if (!def) return null;
+    let h = grid.querySelector(`.grid-head[data-cat="${cat}"]`);
+    if (!h) {
+      h = document.createElement('h3');
+      h.className = 'grid-head';
+      h.dataset.cat = cat;
+      h.innerHTML = `<span class="grid-head-t goth chrome">${esc(def.label)}</span><span class="grid-head-n mono"></span>`;
+    }
+    return h;
+  }
   function applyView(animate = true) {
     const grid = $('#grid'), cards = $$('.card', grid);
     if (!cards.length) return;
@@ -1063,14 +1077,28 @@ const CONFIG = {
     if (flipTl) flipTl.progress(1);
     const state = useFlip ? Flip.getState(cards) : null;
     const byCard = new Map(cards.map(c => [c.dataset.id, c]));
+    // Grouped by type (Shirts, Shorts, …), each with its own heading; the chosen sort applies inside each group.
+    const catIndex = p => { const i = CATS.findIndex(c => c.key === p.cat); return i < 0 ? CATS.length : i; };
+    const ordered = sortList(rackOf()).sort((a, b) => catIndex(a) - catIndex(b));
+    const counts = {}, placed = new Set();
     let n = 0;
-    sortList(rackOf()).forEach(p => {
+    ordered.forEach(p => {
       const c = byCard.get(p.key);
       if (!c) return;
+      if (!placed.has(p.cat)) {   // heading goes right before the first piece of its type
+        placed.add(p.cat);
+        const head = groupHead(grid, p.cat);
+        if (head) grid.appendChild(head);
+      }
       grid.appendChild(c);
       const show = matches(p);
       c.classList.toggle('is-hidden', !show);
-      if (show) n++;
+      if (show) { n++; counts[p.cat] = (counts[p.cat] || 0) + 1; }
+    });
+    $$('.grid-head', grid).forEach(h => {
+      const shown = counts[h.dataset.cat] || 0;
+      h.hidden = !shown || view.cat !== 'all';
+      $('.grid-head-n', h).textContent = `(${pad(shown)})`;
     });
     $$('.filter').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === view.cat)));
     setShopCount(n);
@@ -1129,6 +1157,7 @@ const CONFIG = {
     if (failed) $('#shop-count').textContent = '';
     else setShopCount(rack.length);
     $('#grid-none').hidden = true;
+    if (rack.length) applyView(false);   // place the type headings
     renderArchive(sold);
   }
 
