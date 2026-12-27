@@ -88,17 +88,11 @@
 <main>
   <!-- HERO -->
   <section class="hero" id="top" aria-label="Drift and Flip">
-    <!-- the pin stays put while the page scrolls past: the cross flips and becomes the newest piece -->
-    <div class="hero-pin">
     <canvas id="stars" aria-hidden="true"></canvas>
     <div class="hero-glow" aria-hidden="true"></div>
     <div class="hero-stage">
       <div class="hero-cross" id="hero-cross">
-        <!-- flat cross shows instantly; the 3D one fades in over it once loaded -->
-        <div class="cross-turn" id="cross-turn">
-          <img class="cross-poster" src="data/cross-poster.webp" alt="" width="754" height="1000" fetchpriority="high" onerror="this.remove()">
-          <canvas id="cross3d" aria-hidden="true"></canvas>
-        </div>
+        <canvas id="cross3d" aria-hidden="true"></canvas>
         <!-- rotating text ring -->
         <svg class="hero-ring" viewBox="0 0 1000 1000" aria-hidden="true">
           <defs><path id="ring-path" d="M500,500 m-420,0 a420,420 0 1,1 840,0 a420,420 0 1,1 -840,0"/></defs>
@@ -106,7 +100,6 @@
           <circle class="ring-line" cx="500" cy="500" r="384"/>
           <text><textPath href="#ring-path" textLength="2620" lengthAdjust="spacing">DRIFT &amp; FLIP ✦ MODERN CLOTHING ✦ EST. 2025 ✦ DRIFT &amp; FLIP ✦ MODERN CLOTHING ✦ EST. 2025 ✦</textPath></text>
         </svg>
-        <a class="hero-drop" id="hero-drop" href="#drop" data-cursor="view"><span class="hero-drop-frame src-box" id="hero-drop-frame"></span></a>
       </div>
       <!-- 3D title: an extruded back layer (stepped text-shadows) under a chrome front layer -->
       <h1 class="hero-title" aria-label="Drift &amp; Flip">
@@ -118,7 +111,6 @@
     </div>
     <span class="hero-side l mono">Chrome Hearts — Stüssy</span>
     <span class="hero-side r mono">Shirts — Shorts — Hats — Earrings</span>
-    </div>
   </section>
 
   <!-- JUST DROPPED -->

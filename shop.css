@@ -92,7 +92,7 @@ html.has-cursor.modal-open :is(input,textarea){cursor:text!important}
    ============================================================ */
 /* fixed pill with a chrome outline (gradient border trick) — never moves on scroll */
 .nav{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(1100px,calc(100% - 24px));z-index:var(--z-nav);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:7px 8px 7px 24px;border-radius:999px;border:1px solid transparent;background:linear-gradient(rgba(6,6,6,.88),rgba(6,6,6,.88)) padding-box,var(--chrome-x) border-box;box-shadow:0 12px 40px rgba(0,0,0,.6)}
-.nav-mark{font-family:var(--f-goth);font-weight:800;font-size:30px;line-height:1;color:#fff}
+.nav-mark{padding:7px 0;font-family:var(--f-goth);font-weight:800;font-size:30px;line-height:1;color:#fff}
 .nav-links{display:flex;gap:clamp(14px,3vw,40px);list-style:none}
 .nav-links a{display:inline-block;padding:10px 0;color:#fff;position:relative}
 .nav-links a::after{content:"";position:absolute;left:0;bottom:4px;height:1px;width:100%;background:#fff;transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease-out)}
@@ -105,25 +105,16 @@ html.has-cursor.modal-open :is(input,textarea){cursor:text!important}
 /* ============================================================
    HERO
    ============================================================ */
-.hero{position:relative;background:#000}
-.hero-pin{position:relative;height:100vh;height:100svh;min-height:520px;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;overflow:hidden;background:#000}
-/* one extra swipe of height: the pin stays while the cross turns into the newest piece */
-.has-morph .hero{height:175vh;height:175svh;min-height:910px}
-.has-morph .hero-pin{position:sticky;top:0}
-.cross-turn{position:absolute;inset:0}
-.hero-drop{position:absolute;inset:0;z-index:2;display:grid;place-items:center;visibility:hidden}
-.hero-drop-frame{position:relative;display:block;height:84%;aspect-ratio:4/5;overflow:hidden;border:2px solid transparent;background:linear-gradient(#0a0a0a,#0a0a0a) padding-box,linear-gradient(140deg,#fff,#6f6f6f 22%,#f4f4f4 40%,#4a4a4a 58%,#e8e8e8 78%,#8a8a8a) border-box;box-shadow:0 24px 60px rgba(0,0,0,.75)}
-.hero-drop-frame img{width:100%;height:100%;object-fit:cover}
-.hero-drop-tag{position:absolute;left:10px;top:10px;padding:5px 9px;background:rgba(0,0,0,.78);font-size:11.5px;letter-spacing:.06em}
+.hero{position:relative;height:100vh;height:100svh;min-height:520px;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;overflow:hidden;background:#000}
 .hero-cta{margin-top:clamp(18px,2.6vh,28px);min-width:220px;border-radius:999px;font-size:13px}
 #stars{position:absolute;inset:0;width:100%;height:100%}
 .hero-glow{position:absolute;left:0;top:0;width:70vmax;height:70vmax;margin:-35vmax 0 0 -35vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.09),rgba(255,255,255,.03) 45%,transparent 70%);pointer-events:none;opacity:0}
 /* hero: 3D cross (centerpiece) + ring, title underneath */
 .hero-stage{--stage:min(50vh, calc(100vw - 24px), 600px);--stage:min(50svh, calc(100vw - 24px), 600px);position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;width:100%;margin-top:clamp(36px,5vh,64px)}
 .hero-cross{position:relative;width:var(--stage);height:var(--stage);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.cross-poster{position:absolute;left:50%;top:7.5%;height:85%;width:auto;translate:-50% 0;user-select:none;-webkit-user-drag:none;pointer-events:none;transition:opacity 1.2s var(--ease-out)}
-.hero-cross:not(.is-3d) .cross-poster{animation:crossFloat 7s ease-in-out infinite}
-.hero-cross.is-3d .cross-poster{opacity:0}
+.cross-poster{position:absolute;left:50%;top:7.5%;height:85%;width:auto;translate:-50% 0;user-select:none;-webkit-user-drag:none;pointer-events:none}
+/* only on phones that can't run the 3D cross */
+.cross-poster{animation:crossFloat 7s ease-in-out infinite}
 @keyframes crossFloat{50%{transform:translateY(-10px) rotate(-1.5deg)}}
 #cross3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.2s var(--ease-out)}
 #cross3d.is-on{opacity:1}
@@ -179,11 +170,12 @@ section{position:relative}
 .card-hit{display:block}
 .card-badges{position:absolute;left:10px;top:10px;z-index:2;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 104px)}
 .has-back:has(.card-sizes) .card-badges{max-width:calc(100% - 20px)}
-.card-badges .card-tag{position:static}
+.card-badges .card-tag{position:static;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .badge-new{padding:4px 8px;color:#000;font-weight:700;background:var(--chrome-x)}
 .res-mark{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:center;padding:14px;background:linear-gradient(transparent,rgba(0,0,0,.85))}
 .res-mark span{padding:7px 14px;border:1px solid var(--ivory);background:rgba(0,0,0,.6);font-size:11px;letter-spacing:.24em}
-.is-reserved.has-back .res-mark{justify-content:flex-start;padding:10px}
+.is-reserved.has-back .res-mark{top:0;align-items:center;padding:0;background:none}   /* middle of the photo: the Back button has the corner */
+img.is-broken{opacity:0}
 .is-reserved .turn{filter:brightness(.55)}
 
 /* toolbar: categories + search + brand + sort */
@@ -308,7 +300,7 @@ section{position:relative}
    FOOTER
    ============================================================ */
 .footer{border-top:1px solid var(--line);padding-top:clamp(60px,8vw,120px);overflow:hidden;position:relative}
-.foot-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:32px;padding:0 var(--gutter)}
+.foot-top{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:32px;padding:0 var(--gutter)}
 .dm{display:inline-flex;align-items:center;gap:.25em;font-size:clamp(48px,9vw,150px)}
 .dm svg{width:.6em;height:.6em;transition:transform .7s var(--ease-out)}
 .dm:hover svg{transform:rotate(-45deg)}
@@ -437,6 +429,7 @@ html.has-cursor.modal-open .m-media.is-zoom{cursor:zoom-out!important}
 .bag{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:transparent;color:var(--ivory)}
 .bag::backdrop{background:rgba(0,0,0,.8)}
 .bag-panel{position:absolute;top:0;right:0;bottom:0;width:min(540px,100%);display:flex;flex-direction:column;background:#050505;border-left:1px solid var(--line-strong)}
+.bag-head .m-btn{flex-shrink:0}
 .bag-head{display:flex;align-items:center;gap:14px;padding:18px 24px 14px;border-bottom:1px solid var(--line)}
 .bag-head h2{font-size:clamp(40px,5vw,52px);line-height:1}
 .bag-n{color:var(--muted);flex:1;align-self:flex-end;padding-bottom:8px}
@@ -583,7 +576,6 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
   .card-add span{display:none}
   .card-add svg{width:18px;height:18px}
   .how-list{grid-template-columns:1fr}
-  .modal-inner{grid-template-rows:min(117vw, 56dvh) minmax(0,1fr)}
   .m-name{font-size:clamp(24px,7.2vw,34px);overflow-wrap:anywhere}
   .m-thumbs{display:none}
   .archive{padding:44px 0 36px}
@@ -595,7 +587,7 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
   .dm{font-size:clamp(40px,12vw,56px)}
   .mega{margin-top:32px}
   .nav{padding:5px 5px 5px 18px;gap:10px}
-  .nav-mark{font-size:26px}
+  .nav-mark{font-size:26px;padding:9px 0}
   .nav-links{gap:16px}
   .nav-bag{padding:0 14px}
   .nav-bag > span:not(.nav-bag-n){display:none}
@@ -621,3 +613,54 @@ dialog .toasts{top:calc(16px + env(safe-area-inset-top));bottom:auto;left:16px;t
 .qty button[disabled]{opacity:.3;cursor:not-allowed}
 .qty output{min-width:30px;text-align:center;font:700 14px var(--f-mono)}
 @media (max-width:767px){.sec-head{flex-wrap:wrap;row-gap:4px}}
+@media (max-width:899px){.modal-inner{grid-template-rows:min(117vw, 56vh) minmax(0,1fr);grid-template-rows:min(117vw, 56dvh) minmax(0,1fr)}}
+/* iPhones zoom the whole page into any menu with text under 16px */
+@media (pointer:coarse){.tool-select{font-size:16px;letter-spacing:-.02em;padding:0 28px 0 14px;background-position:right 11px center;text-overflow:ellipsis}}
+.tools{min-width:0;max-width:100%}
+.tool-select{min-width:0;flex:0 1 auto}
+/* phones: the price and Remove sit under the name, so long names keep their width */
+@media (max-width:480px){
+  .bag-item{grid-template-columns:64px minmax(0,1fr);gap:8px 16px;align-items:start}
+  .bag-thumb{grid-row:1 / 3}
+  .bag-right{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between}
+}
+/* small phones */
+@media (max-width:400px){
+  .bag-head{gap:10px;padding-inline:18px}
+  .bag-head h2{font-size:32px;white-space:nowrap}
+  .sum-row{letter-spacing:.04em}
+  .m-zoom-hint span{display:none}
+  .hero-cta{min-width:0;padding-inline:20px}   /* leaves room for the message button beside it */
+}
+@media (max-width:340px){
+  .btn{letter-spacing:.06em;padding-inline:12px}
+  .m-buy{gap:12px}
+  .hero-cta{padding-inline:14px;font-size:12px}
+  .order-pill{gap:8px;padding-left:14px;letter-spacing:.02em}
+}
+/* phones held sideways */
+@media (orientation:landscape) and (max-height:540px){
+  .hero{min-height:300px}
+  .hero-stage{--stage:min(74vh, 42vw);display:grid;grid-template-columns:auto auto;grid-template-rows:1fr auto auto 1fr;justify-content:center;column-gap:4vw;margin-top:56px}
+  .hero-cross{grid-row:1 / -1}
+  .hero-title{grid-area:2 / 2;margin-top:0;font-size:clamp(56px,10vw,96px)}
+  .hero-tag{grid-area:3 / 2;justify-content:center}
+  .hero-cta{grid-area:4 / 2;justify-self:center;align-self:start;margin-top:14px;min-height:46px}
+  .hero-side,.msg-fab .msg-label{display:none}
+  .msg-fab{width:56px;padding:0;justify-content:center}
+  .sec-title,.shop .sec-title,.drop .sec-title{font-size:56px}
+  .modal-inner{inset:0;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:minmax(0,1fr)}
+  .m-info{border-top:0;border-left:1px solid var(--line)}
+  .m-body{padding:18px 20px;gap:12px}
+  .m-brand{padding-right:64px}
+  .m-name{font-size:26px;padding-right:56px}
+  .m-thumbs,.m-zoom-hint{display:none}
+  .m-buy{padding:8px 20px}
+  .m-close{right:12px;top:12px}
+  dialog .toasts{width:min(44vw,360px)}
+  .bag-head{padding:6px 20px}
+  .bag-head h2{font-size:30px}
+  .bag-n{align-self:center;padding:0}
+  .bag-steps li{padding:6px 0}
+  .bag-foot{padding:8px 20px;gap:6px}
+}

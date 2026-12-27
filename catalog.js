@@ -15,7 +15,7 @@ async function request(path, options) {
     ...options,
     cache: 'no-store',
     headers: { apikey: SUPABASE_KEY, ...options?.headers },
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout?.(10000),   // iPhones before iOS 16 don't have it
   });
   if (!response.ok) throw new Error(`Catalog request failed (HTTP ${response.status})`);
   return response.json();

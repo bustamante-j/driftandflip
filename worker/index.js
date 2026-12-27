@@ -7,7 +7,7 @@ const IMAGE = /^\/img\/(s|l)\/([a-f0-9-]{36}\/[a-f0-9-]{36}\.(?:webp|png|jpg))$/
 const SIZES = { s: { width: 600, quality: 48 }, l: { width: 1200, quality: 70 } };
 const UUID = /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const peso = n => '₱' + Number(n).toLocaleString('en-US');
+const peso = n => '₱' + Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 });
 
 const api = (env, path, init = {}) => fetch(env.SUPABASE_URL + path, {
   ...init, headers: { apikey: env.SUPABASE_KEY, ...init.headers }, signal: AbortSignal.timeout(8000),

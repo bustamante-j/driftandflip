@@ -60,7 +60,7 @@ def main() -> int:
     DATA.parent.mkdir(parents=True, exist_ok=True)
     files = sorted((f for f in SRC.iterdir() if f.suffix.lower() in EXTS and not f.name.startswith(".")),
                    key=lambda f: f.stat().st_mtime, reverse=True) if SRC.is_dir() else []
-    poster_path = DATA.parent / "cross-poster.webp"   # flat cross shown instantly, before the 3D loads
+    poster_path = DATA.parent / "cross-poster.webp"   # flat cross, for phones that can't run the 3D one
     for old in OUT.glob("*.webp"):
         if not files:
             old.unlink()

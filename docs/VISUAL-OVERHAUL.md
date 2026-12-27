@@ -74,10 +74,10 @@ Everything else depends on this.
 
 ## Stage 4: The new opening
 
-- [x] As you scroll, the cross turns edge-on, flips, and becomes the newest shirt in a chrome frame.
+- **Removed on 2026-12-27 at the owner's request:** the cross turning into the newest shirt while scrolling. The cross stays a cross.
 - [x] Add a clear "Shop the drop" button, visible without scrolling.
 - [x] Close the empty gaps above and below the cross.
-- [x] If products haven't loaded yet, or the phone can't show 3D, the flat cross stays and the button still works.
+- [x] If products haven't loaded yet, or the phone can't show 3D, the button still works. The flat cross shows **only** on phones that can't run the 3D one, never behind it.
 
 **Done when:** a first-time visitor sees clothes within one swipe, and the page doesn't jump while loading.
 
@@ -106,6 +106,17 @@ Everything else depends on this.
 4. Reduced-motion setting, keyboard use and a slow connection.
 5. The owner app still adds, edits and marks pieces as sold.
 6. After release, check the live site again. To undo a stage, publish the previous version.
+
+## Customer walk-through (2026-12-27)
+
+Tested from 320 px phones to desktop, upright and sideways, with a made-up catalog of awkward pieces. Rules worth keeping:
+
+- The order has its own history step (`#order`), so the phone's Back button closes it instead of leaving the shop.
+- Pulls and sideways swipes must call `preventDefault` on `touchmove` once they start. Without it the browser ignored the next tap.
+- Don't call `AbortSignal.timeout` without `?.`: iPhones on iOS 15 don't have it and showed no products.
+- Menus and fields need text of at least 16px on phones, or iPhones zoom the page.
+- "More pieces" follows the filtered rack. Known sizes sort small to large; other sizes keep their saved order.
+- The cross and stars rest while a product or the order is open.
 
 ## Needed from the owner
 

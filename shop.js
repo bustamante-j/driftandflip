@@ -31,7 +31,7 @@ const CONFIG = {
     { key:'hats',   label:'Hats' },
     { key:'earrings', label:'Earrings' },
   ];
-  const money = n => CONFIG.currency + Number(n).toLocaleString('en-US');
+  const money = n => CONFIG.currency + Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 });
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pad = (n, l = 2) => String(n).padStart(l, '0');
 
@@ -48,7 +48,7 @@ const CONFIG = {
     const im = p.imgs && p.imgs[i];
     if (!im) return '';
     const srcset = im.srcset ? ` srcset="${esc(im.srcset)}" sizes="${sizes}"` : '';
-    return `<img${cls ? ` class="${cls}"` : ''}${srcset} src="${esc(im.url)}" alt="${esc(fullName(p))}"${eager ? '' : ' loading="lazy"'} decoding="async" width="800" height="1000">`;
+    return `<img${cls ? ` class="${cls}"` : ''}${srcset} src="${esc(im.url)}" alt="${esc(fullName(p))}" data-cat="${esc(p.cat || '')}"${eager ? '' : ' loading="lazy"'} decoding="async" width="800" height="1000">`;
   };
   function art(p, sizes) {
     if (p.imgs && p.imgs.length) return photo(p, 0, sizes);
@@ -58,6 +58,20 @@ const CONFIG = {
     const mark = `<use class="mk" href="${isCH ? '#i-cross' : '#i-star'}" x="${x - w/2}" y="${y - w*.6}" width="${w}" height="${w*1.2}"/>`;
     return `<svg class="ph" viewBox="0 0 200 220" role="img" aria-label="${esc(p.brand + ' ' + p.name)}">${s.body}${mark}</svg>`;
   }
+
+  // a photo that fails to load gets one more try, then the drawn garment takes its place
+  document.addEventListener('error', e => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || !('cat' in img.dataset) || img.matches('.back')) return;
+    img.classList.add('is-broken');
+    if (img.dataset.again || img.matches('.alt')) {
+      if (!img.matches('.alt')) img.outerHTML = art({ cat: img.dataset.cat, brand: '', name: img.alt });
+      return;
+    }
+    img.dataset.again = '1';
+    img.addEventListener('load', () => img.classList.remove('is-broken'), { once: true });
+    setTimeout(() => { if (img.srcset) img.srcset = img.srcset; else img.src = img.src; }, 1500);
+  }, true);
 
   /* ---------- FLIP: turning a piece over ----------
      One element turns; at 90° it swaps front for back. Only the piece being turned costs anything. */
@@ -146,6 +160,8 @@ const CONFIG = {
       s.a = drag.a + Math.max(-180, Math.min(180, (e.clientX - drag.x) / drag.w * 170));
       paintTurn(drag.el);
     }, { passive: true });
+    // a sideways swipe is ours: otherwise the browser may treat a quick release as a scroll and ignore the next tap
+    root.addEventListener('touchmove', e => { if (drag?.on && e.cancelable) e.preventDefault(); }, { passive: false });
     const drop = e => {
       if (!drag || e.pointerId !== drag.id) return;
       const { el, on, a, v } = drag;
@@ -254,6 +270,16 @@ const CONFIG = {
   const productHash = (key, sizeId) => '#item/' + [key, sizeId].filter(Boolean).map(encodeURIComponent).join('/');
   const stylePrice = style => style.price == null ? 'Sold out'
     : style.price === style.maxPrice ? money(style.price) : `${money(style.price)}–${money(style.maxPrice)}`;
+  // S, M, L, XL… (or 28, 30, 32…) always read small to large; anything else keeps the order it was saved in
+  const sizeRank = size => {
+    const s = String(size || '').toUpperCase().replace(/[\s.-]/g, '').replace('SMALL', 'S').replace('MEDIUM', 'M').replace('LARGE', 'L');
+    if (s === 'M') return 0;
+    if (/^\d+$/.test(s)) return 1000 + Number(s);
+    const m = s.match(/^(?:(\d+)X|(X*))([SL])$/);
+    if (!m) return null;
+    const x = 1 + (m[1] ? Number(m[1]) : m[2].length);
+    return m[3] === 'L' ? x : -x;
+  };
   function groupStyles(products) {
     const groups = new Map();
     for (const product of products) {
@@ -262,7 +288,8 @@ const CONFIG = {
       groups.get(key).push(product);
     }
     return new Map([...groups.entries()].map(([key, variants]) => {
-      variants.sort((a, b) => (a.size_position || 0) - (b.size_position || 0));
+      const known = variants.every(p => sizeRank(p.size) !== null);
+      variants.sort((a, b) => (known ? sizeRank(a.size) - sizeRank(b.size) : 0) || (a.size_position || 0) - (b.size_position || 0));
       const available = variants.filter(isAvail);
       const inRack = variants.filter(p => !p.sold);
       const preferred = available.length ? available : inRack.length ? inRack : variants;
@@ -285,7 +312,7 @@ const CONFIG = {
   // sold pieces from assets/products/sold-out/ (built by scripts/build_sold.py → data/sold-out.json)
   async function loadSoldFolder() {
     try {
-      const res = await fetch('data/sold-out.json', { cache: 'no-cache', signal: AbortSignal.timeout(10000) });
+      const res = await fetch('data/sold-out.json', { cache: 'no-cache', signal: AbortSignal.timeout?.(10000) });
       if (!res.ok) return [];
       const { items } = await res.json();
       return (items || []).map(p => normalize({ ...p, status: 'sold', price: null }));
@@ -420,7 +447,6 @@ const CONFIG = {
     $('#grid-none').hidden = true;
     if (rack.length) applyView(false);   // place the type headings
     dropStrip.render(NEWEST);
-    morph.piece(NEWEST[0]);
     cardWatch.reset();
     renderArchive(sold);
   }
@@ -596,31 +622,8 @@ const CONFIG = {
   swipeToTurn($('#grid'));
   swipeToTurn($('#drop-track'));               // taps on the flip button only; swiping moves the strip
 
-  /* ---------- OPENING: the cross turns edge-on, flips, and becomes the newest piece ---------- */
-  const crossFx = { kick() {}, turn: null };   // filled in once the 3D cross is running
-  const morph = (() => {
-    const cross = $('#cross-turn'), link = $('#hero-drop'), frame = $('#hero-drop-frame');
-    const state = { p: 0 };
-    let piece = null;
-    const paint = () => {
-      const p = piece ? state.p : 0;
-      const out = Math.min(1, p / .46), into = Math.max(0, Math.min(1, (p - .46) / .34));
-      if (crossFx.turn) { crossFx.turn(out); cross.style.transform = ''; }
-      else cross.style.transform = out ? `perspective(1000px) rotateY(${(out * 90).toFixed(2)}deg)` : '';
-      cross.style.opacity = Math.max(0, Math.min(1, (.46 - p) / .05));
-      link.style.visibility = into > 0 ? 'visible' : 'hidden';
-      frame.style.transform = into < 1 ? `perspective(1000px) rotateY(${(-90 * Math.pow(1 - into, 2)).toFixed(2)}deg)` : '';
-    };
-    return { state, paint, piece(p) {
-      piece = p && p.imgs?.length && !RM && typeof gsap !== 'undefined' ? p : null;
-      if (piece) {
-        link.href = productHash(p.key);
-        link.setAttribute('aria-label', `Just dropped: ${fullName(p)}, ${stylePrice(p)}`);
-        frame.innerHTML = `${photo(p, 0, SMALL_PHOTO, '', true)}<span class="hero-drop-tag mono">Just dropped · ${stylePrice(p)}</span>`;
-      }
-      paint();
-    } };
-  })();
+  const covered = () => document.documentElement.classList.contains('modal-open');   // a product or the order is open: rest what's behind it
+  const crossFx = { kick() {} };               // filled in once the 3D cross is running
 
   /* ---------- order (bag → receipt → Messenger) ---------- */
   const scrollCtl = { lenis: null };
@@ -658,15 +661,16 @@ const CONFIG = {
   if (CONFIG.instagram) $('#ig-link').href = CONFIG.instagram; else $('#ig-item').remove();
   $('#yr').textContent = new Date().getFullYear();
 
-  // hero logo (assets/logo/logo.webp, already transparent) — the intro waits for it to decode
-  const poster = $('.cross-poster');
-  const logoReady = poster && poster.decode ? poster.decode().catch(() => {}) : Promise.resolve();
+  // the intro waits for its logo (assets/logo/logo.webp) to decode
+  const introLogo = $('.pl-logo img');
+  const logoReady = introLogo?.decode ? introLogo.decode().catch(() => {}) : Promise.resolve();
 
   let route = () => {};
 
   /* ---------- no GSAP? show static site ---------- */
   if (typeof gsap === 'undefined') {
     $('.preloader')?.remove();
+    showFlatCross();
     initModal(null);
     return;
   }
@@ -789,7 +793,7 @@ const CONFIG = {
       ctx.globalAlpha = 1;
     };
     const loop = (t) => {
-      if (!FRAME || t - lastT >= FRAME - 1) { draw(t); lastT = t; }
+      if (!covered() && (!FRAME || t - lastT >= FRAME - 1)) { draw(t); lastT = t; }
       raf = visible && !RM ? requestAnimationFrame(loop) : 0;
     };
     resize();
@@ -815,13 +819,6 @@ const CONFIG = {
     gsap.fromTo(heroCross, { scale: .94 }, { scale: 1, duration: .9, ease: 'elastic.out(1,.4)', overwrite: true });
   });
 
-  // the hero stays pinned (CSS sticky) for one swipe while the cross turns into the newest piece
-  if (!RM) {
-    document.documentElement.classList.add('has-morph');
-    gsap.fromTo(morph.state, { p: 0 }, { p: 1, ease: 'none', onUpdate: morph.paint,
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: () => '+=' + Math.max(1, $('.hero').offsetHeight - $('.hero-pin').offsetHeight), scrub: .25, invalidateOnRefresh: true } });
-  }
-
   /* ---------- text ring around the logo: slow spin, faster while scrolling ---------- */
   const ring = $('.hero-ring');
   if (ring && !RM) {
@@ -840,22 +837,33 @@ const CONFIG = {
     });
   }
 
-  /* ---------- 3D chrome cross (lazy WebGL; skipped on low-end / data-saver / reduced motion) ---------- */
-  function initCross3D() {
-    const canvas = $('#cross3d');
+  /* ---------- 3D chrome cross; phones that can't run it get a flat picture instead, never both ---------- */
+  function showFlatCross() {
+    const img = new Image();
+    img.className = 'cross-poster'; img.alt = ''; img.width = 754; img.height = 1000;
+    img.onerror = () => img.remove();
+    img.src = 'data/cross-poster.webp';
+    $('#hero-cross').prepend(img);
+  }
+  // starts downloading during the intro; built once the curtain is up
+  function loadCross3D() {
     const nav = navigator, conn = nav.connection || {};
     const lowEnd = (nav.deviceMemory && nav.deviceMemory < 4) || (nav.hardwareConcurrency && nav.hardwareConcurrency < 4) || conn.saveData;
-    if (!canvas || RM || lowEnd || !window.WebGL2RenderingContext) return;
-    const idle = window.requestIdleCallback || (cb => setTimeout(cb, 300));
-    idle(async () => {
-      try {
-        const [THREE, data] = await Promise.all([
-          import('https://cdn.jsdelivr.net/npm/three@0.187.0/+esm'),
-          fetch('data/cross.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
-        ]);
-        buildCross3D(THREE, canvas, data && data.shape ? data : null);
-      } catch (e) { console.warn('[Drift&Flip] 3D cross skipped:', e); }
-    }, { timeout: 2000 });
+    if (RM || lowEnd || !window.WebGL2RenderingContext) return Promise.resolve(null);
+    return Promise.all([
+      import('https://cdn.jsdelivr.net/npm/three@0.187.0/+esm'),
+      fetch('data/cross.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
+    ]).catch(e => { console.warn('[Drift&Flip] 3D cross skipped:', e); return null; });
+  }
+  async function initCross3D(parts) {
+    const ready = await parts;
+    if (!ready) { showFlatCross(); return; }
+    const [THREE, data] = ready;
+    const idle = window.requestIdleCallback || (cb => setTimeout(cb, 60));
+    idle(() => {
+      try { buildCross3D(THREE, $('#cross3d'), data && data.shape ? data : null); }
+      catch (e) { console.warn('[Drift&Flip] 3D cross skipped:', e); $('#cross3d').remove(); showFlatCross(); }
+    }, { timeout: 600 });
   }
 
   // built-in gothic cross (used until an image is uploaded to assets/cross/)
@@ -901,9 +909,14 @@ const CONFIG = {
     const envTex = new THREE.CanvasTexture(env);
     envTex.mapping = THREE.EquirectangularReflectionMapping;
     envTex.colorSpace = THREE.SRGBColorSpace;
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromEquirectangular(envTex).texture;
-    envTex.dispose(); pmrem.dispose();
+    const light = () => {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromEquirectangular(envTex).texture;
+      pmrem.dispose();
+    };
+    light();
+    // phones may drop the 3D picture while the shopper is in Messenger: light it again when it comes back
+    canvas.addEventListener('webglcontextrestored', () => setTimeout(light, 0));
 
     // shape: traced from the uploaded image, or the built-in gothic cross
     let shape;
@@ -947,40 +960,29 @@ const CONFIG = {
     resize();
     addEventListener('resize', resize);
 
-    let visible = true, raf = 0, last = 0, spin = 0, boost = 0, tx = 0, ty = 0, rx = 0, ry = 0, turn = 0, edge = 0;
+    let visible = true, raf = 0, last = 0, spin = 0, boost = 0, tx = 0, ty = 0, rx = 0, ry = 0;
     const FRAME = PHONE ? 1000 / 30 : 0;
     addEventListener('pointermove', e => { tx = (e.clientY / innerHeight - .5) * .45; ty = (e.clientX / innerWidth - .5) * .8; }, { passive: true });
     const tick = (t) => {
       raf = 0;
-      if (!visible || document.hidden || turn >= 1) return;       // turned away: nothing to draw
+      if (!visible || document.hidden) return;
       raf = requestAnimationFrame(tick);
-      if (FRAME && !turn && t - last < FRAME - 1) return;          // full speed while it follows the scroll
+      if (covered() || (FRAME && t - last < FRAME - 1)) return;
       const dt = Math.min(.05, last ? (t - last) / 1000 : .016);
       last = t;
       boost *= Math.pow(.05, dt);
-      if (!turn) spin += dt * (.32 + boost);
+      spin += dt * (.32 + boost);
       rx += (tx - rx) * Math.min(1, dt * 2.5);
       ry += (ty - ry) * Math.min(1, dt * 2.5);
-      const free = 1 - turn;
-      pivot.rotation.set((rx + Math.sin(t * .0005) * .07) * free, (spin + ry) * free + edge * turn, Math.sin(t * .0003) * .03 * free);
+      pivot.rotation.set(rx + Math.sin(t * .0005) * .07, spin + ry, Math.sin(t * .0003) * .03);
       renderer.render(scene, camera);
     };
-    const start = () => { if (!raf && visible && !document.hidden && turn < 1) { last = 0; raf = requestAnimationFrame(tick); } };
+    const start = () => { if (!raf && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } };
     new IntersectionObserver(([en]) => { visible = en.isIntersecting; start(); }).observe(canvas);
     document.addEventListener('visibilitychange', start);
     crossFx.kick = (v = 6) => { boost = Math.max(boost, v); start(); };
-    crossFx.turn = v => {
-      if (v && !turn) {                          // next edge-on angle, at least a quarter turn away
-        edge = Math.PI / 2 + Math.PI * Math.ceil((spin + ry - Math.PI / 2) / Math.PI);
-        if (edge - spin - ry < Math.PI / 2) edge += Math.PI;
-      }
-      turn = v;
-      start();
-    };
-    morph.paint();
     renderer.render(scene, camera);
     canvas.classList.add('is-on');
-    canvas.parentElement.classList.add('is-3d');   // flat poster fades out
     start();
   }
 
@@ -1033,6 +1035,9 @@ const CONFIG = {
 
     if (RM) return;
 
+    // the opening eases away as the page scrolls
+    gsap.to('.hero-stage', { yPercent: -10, scale: .92, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '25% top', end: 'bottom top', scrub: true } });
+
     // footer
     const mega = $('.mega');
     gsap.from(mega, { yPercent: 35, opacity: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: mega, start: 'top 98%' } });
@@ -1076,7 +1081,8 @@ const CONFIG = {
   // below-the-fold work (split headings, scroll reveals) runs after the curtain, once fonts + products are in
   let revealed;
   const afterReveal = new Promise(r => { revealed = r; });
-  afterReveal.then(initCross3D);
+  const crossParts = loadCross3D();
+  afterReveal.then(() => initCross3D(crossParts));
   Promise.all([afterReveal, fonts, productsReady]).then(() => {
     initScroll();
     ScrollTrigger.refresh();
@@ -1141,6 +1147,7 @@ const CONFIG = {
     const wrap = $('#toasts');
     const host = document.querySelector('dialog[open]') || document.body;
     if (wrap.parentElement !== host) host.appendChild(wrap);
+    [...wrap.children].forEach(old => { if (old.firstElementChild.textContent === msg) old.remove(); });   // never stack the same message
     const t = document.createElement('div');
     t.className = 'toast mono';
     const label = document.createElement('span');
@@ -1217,10 +1224,12 @@ const CONFIG = {
     function remove(id, { undo = true } = {}) {
       const i = ids.indexOf(id);
       if (i < 0) return;
+      const count = qtys[id];
       ids.splice(i, 1); changed();
       if (undo) toast('Removed from order', { label: 'Undo', run: () => {
         if (!has(id) && byId(id) && isAvail(byId(id))) {
           ids.splice(i, 0, id);
+          if (count) qtys[id] = count;
           changed();
         }
       } });
@@ -1361,8 +1370,13 @@ const CONFIG = {
       (notice ? $('#bag-alert') : $('#bag-review')).focus();
     }
 
-    function open() {
+    // the order has its own step in the history, so the phone's Back button closes it instead of leaving the shop
+    const BAG_HASH = '#order';
+    if (location.hash === BAG_HASH) history.replaceState(null, '', location.pathname + location.search);
+    addEventListener('hashchange', () => { if (location.hash === BAG_HASH) open(); else if (dlg.open) close(); });
+    function open(from) {
       if (dlg.open) return;
+      if (location.hash !== BAG_HASH) history[from?.replace === true ? 'replaceState' : 'pushState'](null, '', BAG_HASH);
       $('#bag-alert').textContent = '';
       renderBag();
       setView('order', false);
@@ -1386,6 +1400,7 @@ const CONFIG = {
         setReviewBusy(false);
         document.documentElement.classList.remove('modal-open');
         scrollCtl.lenis?.start();
+        if (location.hash === BAG_HASH) history.back();
         updateUI();
       };
       if (G()) gsap.to(panel, { xPercent: 100, duration: .45, ease: 'expo.in', onComplete: done });
@@ -1817,10 +1832,11 @@ const CONFIG = {
       }
     });
     $('#bag-clear').addEventListener('click', () => {
-      const prev = ids.slice();
+      const prev = ids.slice(), counts = { ...qtys };
       ids = []; changed();
       toast('Order cleared', { label: 'Undo', run: () => {
         ids = [...new Set([...ids, ...prev.filter(id => byId(id) && isAvail(byId(id)))])];
+        qtys = { ...counts, ...qtys };
         changed();
       } });
     });
@@ -1838,10 +1854,10 @@ const CONFIG = {
     });
     // keep tabs in sync
     addEventListener('storage', e => {
-      if (e.key !== K_BAG) return;
-      const next = storedIds();
-      if (next.length === ids.length && next.every((id, i) => id === ids[i])) return;
-      ids = next;
+      if (e.key !== K_BAG && e.key !== K_QTY) return;
+      const next = storedIds(), counts = storedQty();
+      if (JSON.stringify([next, counts]) === JSON.stringify([ids, qtys])) return;
+      ids = next; qtys = counts;
       updateUI();
       subs.forEach(f => f());
       if (dlg.open && currentView !== 'order') showOrder('Your bag changed in another tab. Review your order again.');
@@ -1994,11 +2010,11 @@ const CONFIG = {
     $('#m-add').addEventListener('click', () => {
       const p = selected();
       if (!p || !isAvail(p)) return;
-      if (order.has(p.id)) { close(() => order.open()); return; }
+      if (order.has(p.id)) { close(order.open); return; }
       order.add(p.id);
       if (!zoomed) order.fly(slideArt(), { host: dlg, target: $('#m-add') });
       if (hasG && !RM) gsap.fromTo('#m-add', { scale: .94 }, { scale: 1, duration: .6, ease: 'elastic.out(1,.45)' });
-      toast('Added to your order', { label: 'View', run: () => close(() => order.open()) });
+      toast('Added to your order', { label: 'View', run: () => close(order.open) });
     });
 
     $('#m-size-opts').addEventListener('click', e => {
@@ -2035,18 +2051,26 @@ const CONFIG = {
     }
     const shownImg = box => { const t = $('.turn', box); return $(t?.classList.contains('is-back') ? '.back' : 'img', box); };
 
+    const toTop = () => { $('.m-body').scrollTop = 0; };      // a new piece always starts at its name
     const open = (key, sizeId) => {
       const direct = STYLES.get(key);
       const legacy = direct ? null : PRODUCTS.find(p => p.id === key);
       const style = direct || (legacy && STYLES.get(styleKey(legacy)));
-      if (!style) return;
+      if (!style) {
+        if (!loadedOk) return;
+        history.replaceState(null, '', location.pathname + location.search);
+        openedFromPage = false;
+        toast('That piece is no longer listed', { label: 'See the rack', run: () => $('.nav-links a[href="#shop"]')?.click() });
+        return;
+      }
       const wasOpen = dlg.open;
       fill(style, sizeId || legacy?.id);
-      if (wasOpen) return;
+      if (wasOpen) { toTop(); return; }
       const box = canMove() ? cardFor(style.key) : null, img = box && shownImg(box);
       const from = img?.naturalWidth ? box.getBoundingClientRect() : null;
       dlg.classList.remove('is-closing');
       dlg.showModal();
+      toTop();
       document.documentElement.classList.add('modal-open');
       lenisRef?.stop();
       if (box && $('.turn.is-back', box)) jumpTo(1);     // opened from the back: keep showing the back
@@ -2083,11 +2107,12 @@ const CONFIG = {
         document.documentElement.classList.remove('modal-open');
         lenisRef?.start();
         if (location.hash.startsWith('#item/')) {
-          if (openedFromPage) history.back();
-          else history.replaceState(null, '', location.pathname + location.search);
+          if (!openedFromPage) history.replaceState(null, '', location.pathname + location.search);
+          else if (typeof after !== 'function') history.back();
         }
+        const replace = openedFromPage;            // the order takes over this step of the history
         openedFromPage = false;
-        if (typeof after === 'function') after();
+        if (typeof after === 'function') after({ replace });
       };
       if (!canMove()) { done(); return; }
       dlg.classList.add('is-closing');
@@ -2124,6 +2149,8 @@ const CONFIG = {
       pull.d = Math.max(0, e.clientY - pull.y);
       gsap.set(inner, { y: pull.d, scale: 1 - Math.min(.12, pull.d / 2600) });
     }, { passive: true });
+    // the pull is ours: otherwise the browser may treat a quick release as a scroll and ignore the next tap
+    wrap.addEventListener('touchmove', e => { if (pull?.on && e.cancelable) e.preventDefault(); }, { passive: false });
     const letGo = e => {
       if (!pull || e.pointerId !== pull.id) return;
       const { on, d, v } = pull;
@@ -2137,17 +2164,19 @@ const CONFIG = {
     addEventListener('pointercancel', letGo);
 
     const step = (d) => {
-      const styles = [...STYLES.values()];
-      if (styles.length < 2 || opening || closing) return;
-      const index = styles.findIndex(style => style.key === activeStyle);
-      const style = styles[(index + d + styles.length) % styles.length];
+      if (opening || closing) return;
+      // follow what the shopper is browsing: the filtered rack, else the whole rack, else the archive
+      const keys = [$$('#grid .card:not(.is-hidden)').map(c => c.dataset.id), $$('#grid .card').map(c => c.dataset.id), [...STYLES.values()].filter(s => s.sold).map(s => s.key)]
+        .find(list => list.length > 1 && list.includes(activeStyle));
+      if (!keys) return;
+      const style = STYLES.get(keys[(keys.indexOf(activeStyle) + d + keys.length) % keys.length]);
       history.replaceState(null, '', productHash(style.key));
       if (hasG && !RM) {
         gsap.timeline()
           .to(['#m-media', '.m-body > *:not(.m-nav)', '.m-price'], { opacity: 0, x: -30 * d, duration: .25, ease: 'power2.in', stagger: .02 })
-          .add(() => fill(style))
+          .add(() => { fill(style); toTop(); })
           .fromTo(['#m-media', '.m-body > *:not(.m-nav)', '.m-price'], { opacity: 0, x: 30 * d }, { opacity: 1, x: 0, duration: .6, ease: 'expo.out', stagger: .03 });
-      } else fill(style);
+      } else { fill(style); toTop(); }
     };
 
     route = () => {
