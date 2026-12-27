@@ -1,6 +1,6 @@
 # Visual overhaul: work plan
 
-Written 27 Dec 2026. Status: **stages 0 to 6 are built on the `visual-overhaul` branch and tested on a computer. Not published yet.**
+Written 27 Dec 2026. Status: **stages 0 to 6 are built on the `visual-overhaul` branch and tested on the Cloudflare test copy. Not on the live site yet: waiting for the owner to try it on a phone.**
 
 **The idea:** every movement on the site either *drifts* (slides sideways) or *flips* (turns over). The site stays black and chrome, and it is designed for phones first.
 
@@ -18,12 +18,12 @@ Measured with the same simulated slower phone each time (390 × 844, processor s
 
 | What | Before | Target | New version |
 |---|---|---|---|
-| Longest freeze on the first scroll through the shop | 1.0 s | under 0.2 s | 0.13 s |
-| Frames per second while scrolling the shop | 14 | as high as possible | 40 |
-| All 22 main card photos together | about 17 MB | under 1.5 MB | about 1.5 MB, then compressed a little more |
+| Longest freeze on the first scroll through the shop | 1.0 s | under 0.2 s | 0.11 s |
+| Frames per second while scrolling the shop | 23 | as high as possible | 47 |
+| All 22 main card photos together | about 17 MB | under 1.5 MB | 1.46 MB |
 | Photos reused on a repeat visit | no | yes | yes, for 30 days |
 
-Middle of three runs each, 27 Dec, with `scripts/speed-test.js`. The new version ran from a local copy that shrinks photos the way Cloudflare will, so repeat the test once it is on Cloudflare.
+Middle of three runs each, 27 Dec, with `scripts/speed-test.js`: the live site against the test copy on Cloudflare.
 
 ## Stage 0: Set up safely
 
@@ -48,7 +48,7 @@ Everything else depends on this.
 
 **Cost:** Cloudflare's free plan includes 5,000 resized photos a month and doesn't charge past that. We need about 106 (53 photos × 2 sizes).
 
-**Still to check on Cloudflare:** that it counts each photo once, not again on every request. The photo's source address must stay the same for that.
+**Still to check in the Cloudflare dashboard:** that it counts each photo once, not again on every request. The photo's source address must stay the same for that.
 
 **Done when:** the photo targets above are met and photos still look sharp in the product view.
 
