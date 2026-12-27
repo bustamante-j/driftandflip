@@ -397,7 +397,10 @@ async function compressPhoto(photo) {
   canvas.width = Math.max(1, Math.round(source.naturalWidth * scale));
   canvas.height = Math.max(1, Math.round(source.naturalHeight * scale));
   canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
-  const image = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.84));
+  const encode = type => new Promise(resolve => canvas.toBlob(resolve, type, 0.84));
+  let image = await encode('image/webp');
+  // iPhones can't save WebP and quietly hand back a huge PNG, so use JPG there.
+  if (image?.type !== 'image/webp') image = await encode('image/jpeg');
   if (!image || image.size > 5 * 1024 * 1024) {
     throw new Error(`“${photo.file.name}” is too large after compression. Try a smaller image.`);
   }
@@ -409,7 +412,7 @@ async function uploadPhotos(active) {
     if (!photo.file || photo.uploaded) continue;
     message('#editor-message', `Uploading photo ${i + 1} of ${active.photos.length}…`);
     const image = await compressPhoto(photo);
-    photo.path ||= `${active.id}/${photo.key}.${image.type === 'image/webp' ? 'webp' : 'png'}`;
+    photo.path ||= `${active.id}/${photo.key}.${image.type === 'image/webp' ? 'webp' : 'jpg'}`;
     active.staged.add(photo.path);
     const { error } = await bucket.upload(photo.path, image, {
       contentType: image.type, cacheControl: '3600', upsert: true,

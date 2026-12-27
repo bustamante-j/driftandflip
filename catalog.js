@@ -21,23 +21,14 @@ async function request(path, options) {
   return response.json();
 }
 
-async function getPhotoUrls(paths) {
-  const urls = new Map();
-  for (let i = 0; i < paths.length; i += PAGE_SIZE) {
-    const signed = await request(`/storage/v1/object/sign/${PHOTO_BUCKET}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ paths: paths.slice(i, i + PAGE_SIZE), expiresIn: PHOTO_URL_SECONDS }),
-    });
-    for (const photo of signed) {
-      if (photo.signedURL) {
-        const url = new URL('/storage/v1' + photo.signedURL, SUPABASE_URL);
-        urls.set(photo.path, url.href);
-      }
-    }
-  }
-  return urls;
-}
+// Photos come from our own address (worker/index.js), in a small and a large size.
+// Anywhere else (local files, GitHub Pages) they are read from the live site.
+const PHOTO_HOST = /(^|\.)driftandflip\.store$|\.workers\.dev$|^localhost$/.test(globalThis.location?.hostname || '')
+  ? '' : 'https://driftandflip.store';
+const photoSizes = path => {
+  const small = `${PHOTO_HOST}/img/s/${path}`, large = `${PHOTO_HOST}/img/l/${path}`;
+  return { url: large, small, srcset: `${small} 600w, ${large} 1200w` };
+};
 
 export async function loadPublishedProducts() {
   const products = [];
@@ -53,8 +44,6 @@ export async function loadPublishedProducts() {
     products.push(...page);
     if (page.length < PAGE_SIZE) break;
   }
-  const paths = [...new Set(products.flatMap(product => product.photo_paths))];
-  const urls = await getPhotoUrls(paths);
   return products.map(product => ({
     id: product.id,
     style_id: product.style_id,
@@ -68,7 +57,7 @@ export async function loadPublishedProducts() {
     status: product.status,
     qty: product.quantity ?? 1,
     created: product.published_at,
-    imgs: product.photo_paths.flatMap(path => urls.has(path) ? [{ url: urls.get(path) }] : []),
+    imgs: product.photo_paths.map(photoSizes),
   }));
 }
 

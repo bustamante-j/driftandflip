@@ -1,6 +1,10 @@
 // Share links: /p/<product>[/<size>] shows the product's own photo, name and price in
-// Messenger/Facebook previews, then sends people to the shop. Everything else is a static file.
+// Messenger/Facebook previews, then sends people to the shop.
+// Photos: /img/<s|l>/<photo> is a small or large copy at a permanent address, so browsers keep it.
+// Everything else is a static file.
 const PRODUCT = /^\/p\/([a-z0-9-]{1,120})(?:\/([a-f0-9-]{36}|photo))?\/?$/i;
+const IMAGE = /^\/img\/(s|l)\/([a-f0-9-]{36}\/[a-f0-9-]{36}\.(?:webp|png|jpg))$/i;
+const SIZES = { s: { width: 600, quality: 56 }, l: { width: 1200, quality: 70 } };
 const UUID = /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const peso = n => '₱' + Number(n).toLocaleString('en-US');
@@ -46,6 +50,29 @@ async function photo(env, path) {
   } });
 }
 
+// The original is read with the public key, so only photos of published pieces can be opened.
+async function image(request, env, ctx, size, path) {
+  const accept = request.headers.get('Accept') || '';
+  const format = accept.includes('image/avif') ? 'avif' : accept.includes('image/webp') ? 'webp' : 'jpeg';
+  const key = new Request(`${new URL(request.url).origin}/img/${size}/${path}?${format}`);
+  const saved = await caches.default.match(key);
+  if (saved) return saved;
+  const load = (cf, ms) => fetch(`${env.SUPABASE_URL}/storage/v1/object/authenticated/product-photos/${path}`, {
+    headers: { apikey: env.SUPABASE_KEY }, signal: AbortSignal.timeout(ms), cf,
+  });
+  const resized = await load({ image: { ...SIZES[size], fit: 'scale-down', metadata: 'none', format } }, 15000).catch(() => null);
+  const ok = Boolean(resized?.ok && resized.headers.get('Content-Type')?.startsWith('image/'));
+  const file = ok ? resized : await load(undefined, 15000);      // resizing failed: send the original, briefly
+  if (!file.ok) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  const response = new Response(file.body, { headers: {
+    'Content-Type': file.headers.get('Content-Type') || 'image/webp',
+    'Cache-Control': ok ? 'public, max-age=2592000, immutable' : 'public, max-age=300',
+    'X-Photo': ok ? 'resized' : 'original', Vary: 'Accept', 'X-Content-Type-Options': 'nosniff',
+  } });
+  if (ok) ctx.waitUntil(caches.default.put(key, response.clone()));
+  return response;
+}
+
 function page(origin, key, size, product) {
   const title = esc([product.brand, product.name].filter(Boolean).join(' '));
   const shop = `/#item/${key}${size ? '/' + size : ''}`;
@@ -65,8 +92,13 @@ function page(origin, key, size, product) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const { pathname, origin } = new URL(request.url);
+    const photoMatch = request.method === 'GET' && pathname.match(IMAGE);
+    if (photoMatch) {
+      try { return await image(request, env, ctx, photoMatch[1].toLowerCase(), photoMatch[2]); }
+      catch { return new Response('Unavailable', { status: 503, headers: { 'Cache-Control': 'no-store' } }); }
+    }
     const match = pathname.match(PRODUCT);
     if (!match) return env.ASSETS.fetch(request);
     const [, key, extra] = match;
