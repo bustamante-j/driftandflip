@@ -1,6 +1,6 @@
 # Visual overhaul: work plan
 
-Written 27 Dec 2026. Status: **stages 0 to 6 are built on the `visual-overhaul` branch and tested on the Cloudflare test copy. Not on the live site yet: waiting for the owner to try it on a phone.**
+Written 27 Dec 2026. Status: **live on driftandflip.store since 27 Dec 2026.** To undo it: `npx wrangler rollback 4a512280-e4e3-4b59-8754-e725cd7935c7 --name driftandflip` (the version before the overhaul).
 
 **The idea:** every movement on the site either *drifts* (slides sideways) or *flips* (turns over). The site stays black and chrome, and it is designed for phones first.
 
